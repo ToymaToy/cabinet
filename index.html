@@ -100,6 +100,7 @@ h1{font-size:30px;line-height:1.1;margin:18px 0 4px;font-weight:600}
 .arrv{margin-top:5px;font-size:12px;font-weight:600;border-radius:8px;padding:4px 8px;display:inline-block}.arrv.here{background:rgba(63,174,99,.16);color:#5fd184}.arrv.late{background:rgba(224,150,40,.16);color:#f0b04a}
 .onsite{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:8px 0}.osh{font-size:12px;color:var(--mut);margin-bottom:4px}.osr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;border-top:1px solid var(--line)}.osr:first-of-type{border-top:0}.osr span small{display:block;font-size:11px;color:var(--mut)}.osr>span:first-child{font-size:13.5px}.osn{font-size:12px;color:var(--mut)}
 .subch{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}.subch[hidden]{display:none}.subch button{font-size:12.5px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);font-family:inherit}.subch button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}.lnote{display:block;margin-top:3px;color:var(--ink);opacity:.75}
+.crop{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center}.crbox{display:flex;flex-direction:column;gap:14px;align-items:center}.crt{font-size:16px;font-weight:600}.crv{position:relative;overflow:hidden;border-radius:18px;touch-action:none;cursor:grab;background:#111;outline:1px solid rgba(255,255,255,.25)}.crv img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}.crz{display:flex;flex-direction:column;gap:6px;width:100%;font-size:13px;color:var(--mut)}.crz input{width:100%}.cra{display:flex;gap:10px;width:100%}.cra .btn{flex:1}
 .vfile{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0 2px;margin-top:6px}.vfile b{display:block;font-size:13.5px;font-weight:600}.vfile small{display:block;color:var(--mut);font-size:11.5px}
 @keyframes pop{50%{transform:scale(1.3)}}@keyframes strike{to{width:100%}}@keyframes leave{to{opacity:0;transform:translateX(28px)}}.tk.dn b{text-decoration:line-through;color:var(--mut)}
 .tk small{display:block;font-size:12px;color:var(--mut)}.tk small.late{color:var(--acc2)}
@@ -138,7 +139,6 @@ h1{font-size:30px;line-height:1.1;margin:18px 0 4px;font-weight:600}
 <h1>Свадьбы</h1>
 <div class="chips" id="wchips" style="margin:12px 0"></div>
 <div class="list" id="wlist"></div>
-<p class="note">Все свадьбы здесь внесены для примера, их можно удалить.</p>
 </section>
 <section id="viewT">
 <h1>Задачи</h1>
@@ -167,14 +167,12 @@ h1{font-size:30px;line-height:1.1;margin:18px 0 4px;font-weight:600}
 <section id="viewV">
 <button class="back" id="backP">‹ Профиль</button>
 <h1>База подрядчиков</h1>
-<p class="sub">Цены и заметки видят только вы и менеджер</p>
+<p class="sub">Цены и заметки видит только команда</p>
 <input id="q" class="search" type="search" placeholder="Поиск по имени" aria-label="Поиск">
 <div class="chips" id="chips"></div><div class="subch" id="subch" hidden></div>
 <div class="count" id="count"></div>
 <div class="list" id="list"></div>
-<p class="note">Площадки внесены из вашего списка, два ведущих для примера.</p>
 </section>
-<p class="note">Пробная версия: данные пока хранятся только в этом браузере.</p>
 </div>
 <button class="add" id="addBtn">+ Добавить</button>
 
@@ -231,12 +229,13 @@ h3{font-size:15px;margin:18px 0 8px;color:var(--mut);font-weight:600}
 
 <script>
 {
-const CATS = ['Площадки','Ведущие','Музыка','Фото','Видео','Машины','Хостес','Артисты'];
+const CATS = ['Площадки','Ведущие','Музыка','Фото и видео','Машины'];
+const UNITS={fixed:'Фиксированная',person:'За гостя',hour:'За час',item:'За позицию'};const USUF={person:' за гостя',hour:' за час',item:' за позицию'};const QLBL={person:'Гостей',hour:'Часов',item:'Количество'};const QSHORT={person:'гостей',hour:'ч',item:'шт'};
 const EXTRA = ['Декор','Торт','Букет'];const ALLC=[...CATS,...EXTRA];const isX=c=>EXTRA.includes(c);
 const SEED = []; // база подрядчиков пустая, заполняем сами
 
 const KEY='tt_vendors_v6';
-let S={ver:15,plf:'ok',ptf:'pair',team:null,rstars:0,acc:[],accOff:[],open:[],wf:'mine',items:null,weddings:null,view:'w',cat:'Все',q:'',lf:'wait'};
+let S={ver:15,plf:'ok',ptf:'pair',team:null,rstars:0,acc:[],accOff:[],open:[],wf:'mine',items:null,weddings:null,view:'w',cat:'Площадки',q:'',lf:'wait'};
 const load=()=>null;
 const API='https://qahqkuhxwsrfgaxweyuy.supabase.co/functions/v1/tt/api';
 const TGA=window.Telegram&&window.Telegram.WebApp;
@@ -257,19 +256,20 @@ const queue=(kind,get)=>{clearTimeout(QT[kind]);QT[kind]=setTimeout(()=>syncKind
 const save=()=>queue('vendor',()=>S.items);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-const ptxt=v=>v.price?fmtN(v.price)+' $'+(v.unit==='person'?' за гостя':''):'';
+const fmtPhone=v=>{let d=String(v||'').replace(/\D/g,'');if(!d)return '';if(d.length<=9&&!d.startsWith('998'))d='998'+d;if(!d.startsWith('998'))d='998'+d;d=d.slice(0,12);const p=[d.slice(0,3),d.slice(3,5),d.slice(5,8),d.slice(8,10),d.slice(10,12)].filter(Boolean);return '+'+p.join(' ')};
+const ptxt=v=>v.price?fmtN(v.price)+' $'+(USUF[v.unit]||''):'';
 const fmtN=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'\u00A0');
 const ini=n=>esc((n||'?').trim().slice(0,1).toUpperCase());
 const bg=p=>p?` style="background-image:url('${p}')"`:'';
 
 function chips(){
   const xOn=S.cat==='Дополнительно'||isX(S.cat);
-  $('chips').innerHTML=['Все',...CATS,'Дополнительно'].map(c=>`<button aria-pressed="${c==='Дополнительно'?xOn:c===S.cat}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
-  $('subch').hidden=!xOn;$('subch').innerHTML=xOn?['Дополнительно',...EXTRA].map(c=>`<button aria-pressed="${c===S.cat}" data-c="${esc(c)}">${c==='Дополнительно'?'Все':esc(c)}</button>`).join(''):'';
+  $('chips').innerHTML=[...CATS,'Дополнительно'].map(c=>`<button aria-pressed="${c==='Дополнительно'?xOn:c===S.cat}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+  $('subch').hidden=true;if(0)$('subch').innerHTML=xOn?['Дополнительно',...EXTRA].map(c=>`<button aria-pressed="${c===S.cat}" data-c="${esc(c)}">${c==='Дополнительно'?'Все':esc(c)}</button>`).join(''):'';
 }
 function list(){
   const q=S.q.toLowerCase();
-  const rows=S.items.filter(v=>(S.cat==='Все'||v.cat===S.cat||(S.cat==='Дополнительно'&&isX(v.cat)))&&(!q||v.name.toLowerCase().includes(q)));
+  const rows=S.items.filter(v=>(q?true:(v.cat===S.cat||(S.cat==='Дополнительно'&&isX(v.cat))))&&(!q||v.name.toLowerCase().includes(q)));
   $('count').textContent=rows.length+' '+plural(rows.length);
   $('list').innerHTML=rows.length?rows.map(v=>`<button class="item" data-id="${esc(v.id)}">
     <div class="ph"${bg(v.photo)}>${v.photo?'':ini(v.name)}</div>
@@ -305,7 +305,7 @@ function confirmDel(id){
 }
 let photo='';
 function form(id){
-  const v=S.items.find(x=>x.id===id)||{id:'',cat:S.cat==='Все'?'Ведущие':S.cat==='Дополнительно'?'Декор':S.cat,name:'',price:0,unit:'fixed',notes:'',ig:'',phone:'',photo:''};
+  const v=S.items.find(x=>x.id===id)||{id:'',cat:S.cat==='Дополнительно'?'Декор':S.cat,name:'',price:0,unit:'fixed',notes:'',ig:'',phone:'',photo:''};
   photo=v.photo;
   open(`<div class="bar"><h2>${v.id?'Изменить':'Новый подрядчик'}</h2><button class="x" data-a="close" aria-label="Закрыть">×</button></div>
   <form id="fm" data-id="${esc(v.id)}">
@@ -313,22 +313,42 @@ function form(id){
    <label for="f_name">Имя или название</label><input id="f_name" class="f" value="${esc(v.name)}" autocomplete="off">
    <label>Фото</label><div class="up"><label for="f_photo" class="pick" aria-label="Выбрать фото"><div class="ph" id="prev"${bg(v.photo)}>${v.photo?'':'+'}</div></label><input id="f_photo" class="vh" type="file" accept="image/*"><span class="calc" style="margin:0">Нажмите на квадрат, чтобы выбрать фото</span></div>
    <label for="f_ig">Instagram</label><input id="f_ig" class="f" value="${esc(v.ig)}" placeholder="ник без @" autocomplete="off">
-   <label for="f_phone">Телефон</label><input id="f_phone" class="f" type="tel" value="${esc(v.phone)}" placeholder="+998" autocomplete="off">
+   <label for="f_phone">Телефон</label><input id="f_phone" class="f" type="tel" value="${esc(fmtPhone(v.phone)||'+998 ')}" placeholder="+998" autocomplete="off">
    <p class="calc" id="xnote"${isX(v.cat)?'':' hidden'}>Цена у этой категории считается индивидуально. Сумму и примечание пишете в смете свадьбы.</p>
    <div id="pbox"${isX(v.cat)?' hidden':''}><label for="f_price">Цена, $</label><input id="f_price" class="f" inputmode="numeric" value="${v.price?fmtN(v.price):''}" autocomplete="off">
-   <div class="seg" style="margin-top:8px"><label><input type="radio" name="unit" id="u_fixed"${v.unit!=='person'?' checked':''}><span>Фиксированная</span></label><label><input type="radio" name="unit" id="u_person"${v.unit==='person'?' checked':''}><span>За гостя</span></label></div></div>
+   <label for="u_unit">Как считается цена</label><select id="u_unit" class="f">${Object.entries(UNITS).map(([k,t])=>`<option value="${k}"${(v.unit||'fixed')===k?' selected':''}>${t}</option>`).join('')}</select></div>
    <label>Пол</label><div class="seg"><label><input type="radio" name="sx" id="sxm"${v.sex!=='f'?' checked':''}><span>Мужчина</span></label><label><input type="radio" name="sx" id="sxf"${v.sex==='f'?' checked':''}><span>Женщина</span></label></div>
    <p class="calc">Нужно для утреннего сообщения: «Дорогой» или «Дорогая».</p>
-   <label>Подключён к боту</label><div class="seg"><label><input type="radio" name="jn" id="j0"${!v.joined?' checked':''}><span>Нет</span></label><label><input type="radio" name="jn" id="j1"${v.joined?' checked':''}><span>Да</span></label></div>
-   <p class="calc">В настоящем боте это ставится само, когда подрядчик входит по своему номеру.</p>
    <label for="f_notes">Заметки</label><textarea id="f_notes" class="f">${esc(v.notes)}</textarea>
    <div class="err" id="err"></div>
    <div class="acts"><button type="button" class="btn" data-a="close">Отмена</button><button class="btn pri" type="submit">Сохранить</button></div>
   </form>`);
 }
 const upFile=f=>new Promise((res,rej)=>{if(f.size>15*1024*1024)return rej(new Error('больше 15 МБ'));const r=new FileReader();r.onload=async()=>{try{res(await upData(r.result,f.name))}catch(e){rej(e)}};r.readAsDataURL(f)});
-function shrink(file){ // сжимаем фото, чтобы база не разрасталась
-  return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(file)});
+function shrink(file){ // выбрать кадр и сжать
+  return new Promise(res=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>openCrop(im,res);im.src=r.result};r.readAsDataURL(file)});
+}
+function openCrop(im,done){
+  const V=Math.min(320,Math.round(innerWidth*0.82));
+  const ov=document.createElement('div');ov.className='crop';
+  ov.innerHTML=`<div class="crbox"><div class="crt">Выберите кадр</div><div class="crv" style="width:${V}px;height:${V}px"><img alt=""></div>
+   <label class="crz">Масштаб<input type="range" min="1" max="4" step="0.01" value="1"></label>
+   <div class="cra"><button type="button" class="btn" data-c="no">Отмена</button><button type="button" class="btn pri" data-c="ok">Готово</button></div></div>`;
+  document.body.appendChild(ov);
+  const img=ov.querySelector('img');img.src=im.src;
+  const base=Math.max(V/im.width,V/im.height);let z=1,x=0,y=0;
+  const clamp=()=>{const w=im.width*base*z,h=im.height*base*z;x=Math.min(0,Math.max(V-w,x));y=Math.min(0,Math.max(V-h,y))};
+  const draw=()=>{clamp();img.style.width=im.width*base*z+'px';img.style.height=im.height*base*z+'px';img.style.transform=`translate(${x}px,${y}px)`};
+  x=(V-im.width*base)/2;y=(V-im.height*base)/2;draw();
+  const rng=ov.querySelector('input');rng.oninput=()=>{const nz=+rng.value,cx=V/2,cy=V/2;x=cx-(cx-x)*nz/z;y=cy-(cy-y)*nz/z;z=nz;draw()};
+  const vp=ov.querySelector('.crv');let drag=null;
+  vp.onpointerdown=e=>{drag={sx:e.clientX,sy:e.clientY,x,y};vp.setPointerCapture(e.pointerId)};
+  vp.onpointermove=e=>{if(!drag)return;x=drag.x+e.clientX-drag.sx;y=drag.y+e.clientY-drag.sy;draw()};
+  vp.onpointerup=vp.onpointercancel=()=>drag=null;
+  vp.onwheel=e=>{e.preventDefault();rng.value=Math.min(4,Math.max(1,z*(e.deltaY<0?1.08:0.92)));rng.oninput()};
+  ov.onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;
+    if(b.dataset.c==='ok'){const S2=800,k=S2/V,c=document.createElement('canvas');c.width=c.height=S2;const g=c.getContext('2d');g.drawImage(im,x*k,y*k,im.width*base*z*k,im.height*base*z*k);ov.remove();done(c.toDataURL('image/jpeg',.85))}
+    else{ov.remove();done(null)}};
 }
 
 /* ===== Свадьбы ===== */
@@ -337,7 +357,7 @@ const ME='Мирюсуф';const isPast=w=>{const d=daysTo(w.date);return d!=null
 const member=n=>S.team.find(x=>x.name===n)||{name:n};
 const ava=(m,sz)=>m&&m.photo?`<span class="av" style="width:${sz}px;height:${sz}px;background-image:url('${m.photo}')"></span>`:`<span class="av" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.42)}px">${esc(((m&&m.first)||(m&&m.name)||'?').slice(0,1).toUpperCase()+((m&&m.last&&!/^\(/.test(m.last))?m.last.slice(0,1).toUpperCase():''))}</span>`;
 const tload=()=>null;
-const teamPhone=n=>(S.team.find(x=>x.name===n)||{}).phone||'';
+const teamPhone=n=>fmtPhone((S.team.find(x=>x.name===n)||{}).phone||'');
 const WSEED=[{id:'w1',timing:[{id:'m1',time:'14:00',title:'Сбор гостей, welcome',note:''},{id:'m2',time:'15:00',title:'Выездная регистрация',note:''},{id:'m3',time:'16:30',title:'Вход молодожёнов',note:''},{id:'m4',time:'17:00',title:'Первый танец',note:''},{id:'m5',time:'22:30',title:'Торт и завершение',note:''}],managers:[ME,'Менеджер (пример)'],names:'Алина и Тимур',phoneG:'+998 90 111 11 11',phoneB:'+998 90 222 22 22',date:'2027-06-12',lines:[{id:'l11',vid:'x1',name:'Пример декоратора',cat:'Декор',mode:'fixed',price:2400,cur:'$',prepaid:1000,status:'ok',note:'Арка, 12 столов на 120 человек, президиум'},
   {id:'l1',vid:'v0',name:'TEIA',cat:'Площадки',mode:'person',qty:40,price:125,cur:'$',prepaid:2000,status:'ok'},
   {id:'l2',vid:'h1',name:'Пример ведущего',cat:'Ведущие',mode:'fixed',price:1500,cur:'$',prepaid:500,status:'ok'},
@@ -353,7 +373,7 @@ const wload=()=>null;
 const wsave=()=>queue('wedding',()=>S.weddings);
 const num=v=>Number(String(v).replace(/[^\d.]/g,''))||0;
 const fmt=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'\u00A0');
-const lineTotal=l=>l.price*(l.mode==='person'?(l.qty||0):1);
+const lineTotal=l=>l.price*(l.mode&&l.mode!=='fixed'?(l.qty||0):1);
 const guestsOf=w=>{const v=w.lines.find(l=>l.mode==='person'&&l.cat==='Площадки')||w.lines.find(l=>l.mode==='person');return v&&v.qty?v.qty:null};
 const totals=w=>{const t={'$':{sum:0,paid:0}};w.lines.forEach(l=>{t['$'].sum+=lineTotal(l);t['$'].paid+=l.prepaid});return t};
 const money=(t,k)=>fmt(t['$'][k])+' $';
@@ -389,7 +409,7 @@ function cform(i){const m=S.team[i]||{first:'',last:'',phone:'',photo:''};cphoto
   <div class="up" style="margin-top:6px"><label for="c_photo" class="pick" aria-label="Выбрать фото"><span id="cprev">${ava(m,80)}</span><span class="pk">+</span></label><input id="c_photo" class="vh" type="file" accept="image/*"><span class="calc" style="margin:0">Нажмите на кружок, чтобы выбрать фото</span></div>
   <div class="two"><div><label for="c_first">Имя</label><input id="c_first" class="f" value="${esc(m.first||m.name||'')}" autocomplete="off"></div>
   <div><label for="c_last">Фамилия</label><input id="c_last" class="f" value="${esc(m.last||'')}" autocomplete="off"></div></div>
-  <label for="c_phone">Телефон</label><input id="c_phone" class="f" type="tel" value="${esc(m.phone||'')}" placeholder="+998" autocomplete="off">
+  <label for="c_phone">Телефон</label><input id="c_phone" class="f" type="tel" value="${esc(fmtPhone(m.phone||'')||'+998 ')}" placeholder="+998" autocomplete="off">
   <p class="calc">Фото и номер видят пары, свадьбы которых ведёт этот человек.</p>
   <div class="err" id="err"></div><div class="acts">${i>0?`<button type="button" class="btn del" data-a="cdel" data-i="${i}">Убрать</button>`:''}<button class="btn pri" type="submit">Сохранить</button></div></form>`)}
 function hlist(){const hs=S.weddings.filter(isPast).sort((a,b)=>a.date<b.date?1:-1);
@@ -402,7 +422,7 @@ function wlist(){hot();
 }
 function lineCard(l,w){const tot=lineTotal(l);return `<button class="ln" data-a="line" data-w="${esc(w.id)}" data-l="${esc(l.id)}">
     <div class="top"><b>${esc(l.name)}</b><span class="lt">${tot?fmt(tot)+' $':'—'}</span></div>
-    <small>${esc(l.cat)}${(()=>{const v=S.items.find(x=>x.id===l.vid);return v&&v.cat!=='Площадки'?(v.joined?' · <span style="color:#5fd184">в боте</span>':' · не в боте'):''})()}${l.mode==='person'?` · ${fmt(l.price)} $ × ${l.qty||0}`:''}${tot?` · оплачено ${fmt(l.prepaid)} $ · осталось ${fmt(tot-l.prepaid)} $`:' · цена не указана'}</small>${l.note?`<small class="lnote">${esc(l.note)}</small>`:''}${(()=>{const a=daysTo(w.date)===0&&w.arr&&w.arr[l.vid];return a?`<div class="arrv ${a.st}">${a.st==='here'?'На месте с '+esc(a.t):'Опаздывает на '+a.m+' мин · сообщил в '+esc(a.t)}</div>`:''})()}</button>`}
+    <small>${esc(l.cat)}${(()=>{const v=S.items.find(x=>x.id===l.vid);return v&&v.cat!=='Площадки'?(v.joined?' · <span style="color:#5fd184">в боте</span>':' · не в боте'):''})()}${l.mode&&l.mode!=='fixed'?` · ${fmt(l.price)} $ × ${l.qty||0} ${QSHORT[l.mode]||''}`:''}${tot?` · оплачено ${fmt(l.prepaid)} $ · осталось ${fmt(tot-l.prepaid)} $`:' · цена не указана'}</small>${l.note?`<small class="lnote">${esc(l.note)}</small>`:''}${(()=>{const a=daysTo(w.date)===0&&w.arr&&w.arr[l.vid];return a?`<div class="arrv ${a.st}">${a.st==='here'?'На месте с '+esc(a.t):'Опаздывает на '+a.m+' мин · сообщил в '+esc(a.t)}</div>`:''})()}</button>`}
 function timingBlock(w,forPair){
   const tm=(w.timing||[]).slice().sort((a,b)=>a.time<b.time?-1:1);
   const now=new Date(),cur=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
@@ -438,7 +458,7 @@ function wdetail(id){
   open(`<div class="bar"><h2>Свадьба</h2><button class="x" data-a="close" aria-label="Закрыть">×</button></div>
   <div class="wh"><div class="dname">${esc(w.names)}${isPast(w)?'<div class="calc" style="margin:4px 0 0">Свадьба проведена</div>':''}</div>${d===0?'<div class="days"><strong style="color:#5fd184;font-size:20px">Сегодня</strong></div>':d!=null&&d>0?`<div class="days"><strong>${d}</strong><span>${dword(d)}</span></div>`:''}</div>
   <div class="kv"><div><span>Дата</span>${esc(dstr(w.date))}</div><div><span>Гостей</span>${guestsOf(w)||'по площадке'}</div>
-  <div><span>Жених</span>${esc(w.phoneG)||'—'}</div><div><span>Невеста</span>${esc(w.phoneB)||'—'}</div><div style="grid-column:1/-1"><span>${mgrs(w).length>1?'Ведут':'Ведёт'}</span>${esc(mgrs(w).join(', '))}</div></div>
+  <div><span>Жених</span>${esc(fmtPhone(w.phoneG))||'—'}</div><div><span>Невеста</span>${esc(fmtPhone(w.phoneB))||'—'}</div><div style="grid-column:1/-1"><span>${mgrs(w).length>1?'Ведут':'Ведёт'}</span>${esc(mgrs(w).join(', '))}</div></div>
   ${secs.map(x=>acc(w,...x)).join('')}
   <div class="acts"><button class="btn" data-a="wedit" data-w="${esc(w.id)}">Данные пары</button><button class="btn" data-a="preview" data-w="${esc(w.id)}">Как видит пара</button></div>
   <div class="acts"><button class="btn del" data-a="wdel" data-w="${esc(w.id)}">Удалить свадьбу</button></div>`,true);
@@ -450,8 +470,8 @@ function wform(id){wcover=null;
   <form id="wf" data-w="${esc(w.id)}">
    <label for="w_names">Имена пары</label><input id="w_names" class="f" value="${esc(w.names)}" placeholder="Алина и Тимур" autocomplete="off">
    <label for="w_date">Дата свадьбы</label><input id="w_date" class="f" type="date" value="${esc(w.date)}">
-   <label for="w_pg">Номер жениха</label><input id="w_pg" class="f" type="tel" value="${esc(w.phoneG)}" placeholder="+998">
-   <label for="w_pb">Номер невесты</label><input id="w_pb" class="f" type="tel" value="${esc(w.phoneB)}" placeholder="+998">
+   <label for="w_pg">Номер жениха</label><input id="w_pg" class="f" type="tel" value="${esc(fmtPhone(w.phoneG)||'+998 ')}" placeholder="+998">
+   <label for="w_pb">Номер невесты</label><input id="w_pb" class="f" type="tel" value="${esc(fmtPhone(w.phoneB)||'+998 ')}" placeholder="+998">
    <p class="calc">По этим номерам пара войдёт в свой кабинет через бота.</p>
    <label>Ведут свадьбу (можно несколько)</label><div class="mg">${S.team.map(x=>x.name).map((m,i)=>`<label><input type="checkbox" id="mg${i}" value="${esc(m)}"${(w.id?mgrs(w):[]).includes(m)?' checked':''}><span>${esc(m)}</span></label>`).join('')}</div>
    <div class="err" id="err"></div>
@@ -466,9 +486,9 @@ function lform(wid,lid){
    <p class="calc" id="l_hint"></p>
    <label for="l_name">Название в смете</label><input id="l_name" class="f" value="${esc(l.name)}" autocomplete="off">
    <div id="ownBox"><label for="l_price">Цена, $</label><input id="l_price" class="f" inputmode="numeric" value="${l.price?fmt(l.price):''}">
-    <div class="seg" style="margin-top:8px"><label><input type="radio" name="mode" id="m_fixed"${l.mode!=='person'?' checked':''}><span>Фиксированная</span></label><label><input type="radio" name="mode" id="m_person"${l.mode==='person'?' checked':''}><span>За гостя</span></label></div></div>
+    <label for="l_mode" id="l_model">Как считается</label><select id="l_mode" class="f">${Object.entries(UNITS).map(([k,t])=>`<option value="${k}"${(l.mode||'fixed')===k?' selected':''}>${t}</option>`).join('')}</select></div>
    <div id="noteBox"><label for="l_note">Примечание</label><textarea id="l_note" class="f" placeholder="Например: 12 столов на 120 человек, арка, президиум">${esc(l.note||'')}</textarea></div>
-   <div id="qtyBox"><label for="l_qty">Гостей</label><input id="l_qty" class="f" inputmode="numeric" value="${l.qty||''}"></div>
+   <div id="qtyBox"><label for="l_qty" id="l_qtyl">Количество</label><input id="l_qty" class="f" inputmode="numeric" value="${l.qty||(l.id?'':(guestsOf(S.weddings.find(x=>x.id===wid)||{lines:[]})||''))}"></div>
    <label for="l_paid">Предоплата, $</label><input id="l_paid" class="f" inputmode="numeric" value="${l.prepaid?fmt(l.prepaid):''}">
    <label>Статус</label><div class="seg">
     <label><input type="radio" name="st" id="s_wait"${l.status!=='ok'?' checked':''}><span>Предбронь</span></label>
@@ -477,13 +497,13 @@ function lform(wid,lid){
    <div class="acts">${l.id?`<button type="button" class="btn del" data-a="ldel" data-w="${esc(wid)}" data-l="${esc(l.id)}">Убрать</button>`:''}<button class="btn pri" type="submit">Сохранить</button></div></form>`);
   lcalc();
 }
-const lprice=()=>{const v=S.items.find(x=>x.id===$('l_vid').value);return v&&v.price&&!isX(v.cat)?{price:v.price,mode:v.unit}:{price:num($('l_price').value),mode:$('m_person').checked?'person':'fixed'}};
+const lprice=()=>{const v=S.items.find(x=>x.id===$('l_vid').value);return v&&v.price&&!isX(v.cat)?{price:v.price,mode:v.unit}:{price:num($('l_price').value),mode:$('l_mode').value}};
 function lcalc(){
   if(!$('lf'))return;const v=S.items.find(x=>x.id===$('l_vid').value);
-  const xx=!!(v&&isX(v.cat));const fromBase=!!(v&&v.price)&&!xx;$('ownBox').hidden=fromBase;$('noteBox').hidden=!(xx||!v);if(xx){$('m_fixed').checked=true;$('m_fixed').closest('.seg').style.display='none';$('ownBox').querySelector('label').textContent='Сумма, $'}else{$('m_fixed').closest('.seg').style.display='';$('ownBox').querySelector('label').textContent='Цена, $'}
+  const xx=!!(v&&isX(v.cat));const fromBase=!!(v&&v.price)&&!xx;$('ownBox').hidden=fromBase;$('noteBox').hidden=!(xx||!v);if(xx){$('l_mode').value='fixed';$('l_mode').style.display='none';$('l_model').style.display='none';$('ownBox').querySelector('label').textContent='Сумма, $'}else{$('l_mode').style.display='';$('l_model').style.display='';$('ownBox').querySelector('label').textContent='Цена, $'}
   $('l_hint').textContent=xx?'Цена индивидуальная: впишите сумму и примечание, что в неё входит':fromBase?'Цена из базы: '+ptxt(v):v?'В базе нет цены в долларах. Впишите её в карточке подрядчика или здесь':'';
-  const p=lprice();$('qtyBox').hidden=p.mode!=='person';
-  $('l_calc').textContent=p.price?'Итого: '+fmt(p.mode==='person'?p.price*num($('l_qty').value):p.price)+' $':'';
+  const p=lprice();const qn=p.mode&&p.mode!=='fixed';$('qtyBox').hidden=!qn;if(qn)$('l_qtyl').textContent=QLBL[p.mode]||'Количество';
+  $('l_calc').textContent=p.price?'Итого: '+fmt(qn?p.price*num($('l_qty').value):p.price)+' $'+(qn?` (${fmt(p.price)} $ × ${num($('l_qty').value)})`:''):'';
 }
 function tform(wid,tid){
   const w=S.weddings.find(x=>x.id===wid);const t=(w&&(w.tasks||[]).find(x=>x.id===tid))||{id:'',title:'',due:'',who:'us',needFile:false};
@@ -522,19 +542,19 @@ function vprev(vid){
   ${(()=>{const t=up.find(w=>daysTo(w.date)===0);if(!t)return '';const ven=t.lines.find(l=>l.cat==='Площадки'&&l.status==='ok');
     return `<div class="tg"><div class="tgb"><div class="tgn">ToymaToy · 08:00</div>${v.sex==='f'?'Дорогая':'Дорогой'} ${esc(v.name.trim().split(/\s+/)[0])}, доброе утро ☺️<br><br>Сегодня свадьба: ${esc(t.names)}${ven?', '+esc(ven.name):''}. Ждём вас в оговорённое время и в хорошем настроении.<br><br>Тайминг и файл с деталями в кабинете. Когда приедете, нажмите «Я на месте». Если задерживаетесь, нажмите «Опаздываю».<br><br>С уважением, команда ToymaToy</div></div><p class="calc" style="margin-top:-6px">Утреннее сообщение: приходит в 8:00 в день свадьбы всем подтверждённым подрядчикам, кроме площадки.</p>`})()}
   ${S.vnote?`<div class="tg"><div class="tgb"><div class="tgn">ToymaToy · вам и менеджеру</div>${esc(S.vnote)}</div></div><p class="calc" style="margin-top:-6px">Это уведомление приходит организаторам в бот. Только в день свадьбы.</p>`:''}
-  <div class="cv" style="padding:14px"><img src="logo.png" alt="TOYMA-TOY" style="height:14px;filter:invert(1);opacity:.8"><div style="font-size:20px;font-weight:600;margin:6px 0 10px">${esc(v.name)}</div>
+  <div class="cv" style="padding:14px"><img src="logo.png" alt="TOYMA-TOY" style="height:14px;filter:invert(1);opacity:.8"><div style="display:flex;align-items:center;gap:12px;margin:8px 0 12px">${S.mode==='vendor'&&S.tgPhoto?`<span class="av" style="width:48px;height:48px;background-image:url('${esc(S.tgPhoto)}')"></span>`:ava({name:v.name,photo:v.photo},48)}<div style="font-size:20px;font-weight:600">${esc(v.name)}</div></div>
   <div style="font-size:13px;font-weight:600;margin:4px 0 6px">Ближайшие свадьбы · ${up.length}</div>${up.map(card).join('')||'<div style="color:#777;font-size:13px">Пока нет</div>'}
   ${past.length?`<div style="font-size:13px;font-weight:600;margin:12px 0 6px">Проведённые с ToymaToy · ${past.length}</div>`+past.map(w=>`<div style="display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-top:1px solid #f0ece8"><span>${esc(w.names)}</span><span style="color:#888">${esc(dstr(w.date))}</span></div>`).join(''):''}
   </div>`);
 }
 function preview(id){
   const w=S.weddings.find(x=>x.id===id);const T=totals(w)['$'],d=daysTo(w.date);
-  const row=l=>`<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid #f0ece8;padding:3px 0;font-size:13px"><div><b>${esc(l.name)}</b><div style="color:#777;font-size:12px">${esc(l.cat)}${l.mode==='person'?' · '+(l.qty||0)+' гостей':''}</div></div><div style="text-align:right;white-space:nowrap">${lineTotal(l)?fmt(lineTotal(l))+' $':'—'}<div style="color:#777;font-size:12px">${l.prepaid?'оплачено '+fmt(l.prepaid)+' $':''}</div></div></div>`;
+  const row=l=>`<div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid #f0ece8;padding:3px 0;font-size:13px"><div><b>${esc(l.name)}</b><div style="color:#777;font-size:12px">${esc(l.cat)}${l.mode&&l.mode!=='fixed'?' · '+(l.qty||0)+' '+(QSHORT[l.mode]||''):''}</div></div><div style="text-align:right;white-space:nowrap">${lineTotal(l)?fmt(lineTotal(l))+' $':'—'}<div style="color:#777;font-size:12px">${l.prepaid?'оплачено '+fmt(l.prepaid)+' $':''}</div></div></div>`;
   const block=(st,t,c)=>{const ls=w.lines.filter(l=>(l.status==='ok'?'ok':'wait')===st);return ls.length?`<div style="margin-top:8px;font-size:13px;font-weight:600;color:${c}">${t} · ${ls.length}</div>`+ls.map(row).join(''):''};
   const pt=(w.tasks||[]).filter(t=>t.who==='pair'),ptl=pt.filter(t=>!t.done).length;
   const secs=[
    ['psum','Смета',fmt(T.sum)+' $',`<div style="background:#f4f1ee;border-radius:10px;padding:8px 12px;margin:8px 0"><div style="color:#777;font-size:11px">Итого</div><div style="font-size:18px;font-weight:700">${fmt(T.sum)} $</div><div style="color:#555;font-size:12px">Оплачено ${fmt(T.paid)} $ · Осталось ${fmt(T.sum-T.paid)} $</div></div>
-     ${acc({id:'p'+w.id,date:w.date},'psumd','Подробно по пунктам','',w.lines.map(l=>{const tt=lineTotal(l);return `<div style="border-top:1px solid #f0ece8;padding:4px 0;font-size:13px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-weight:500">${esc(l.name)}</b><span style="white-space:nowrap">${tt?fmt(tt)+' $':'—'}</span></div><div style="color:#888;font-size:11.5px">${esc(l.cat)}${l.mode==='person'?' · '+fmt(l.price)+' $ × '+(l.qty||0):''}${tt?' · оплачено '+fmt(l.prepaid)+' $ · осталось '+fmt(tt-l.prepaid)+' $':''}</div>${l.note?`<div style="color:#555;font-size:12px;margin-top:2px">${esc(l.note)}</div>`:''}</div>`}).join('')||'<div style="color:#777;font-size:13px;padding:6px 0">Пока пусто</div>',true)}<div style="height:4px"></div>`],
+     ${acc({id:'p'+w.id,date:w.date},'psumd','Подробно по пунктам','',w.lines.map(l=>{const tt=lineTotal(l);return `<div style="border-top:1px solid #f0ece8;padding:4px 0;font-size:13px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-weight:500">${esc(l.name)}</b><span style="white-space:nowrap">${tt?fmt(tt)+' $':'—'}</span></div><div style="color:#888;font-size:11.5px">${esc(l.cat)}${l.mode&&l.mode!=='fixed'?' · '+fmt(l.price)+' $ × '+(l.qty||0)+' '+(QSHORT[l.mode]||''):''}${tt?' · оплачено '+fmt(l.prepaid)+' $ · осталось '+fmt(tt-l.prepaid)+' $':''}</div>${l.note?`<div style="color:#555;font-size:12px;margin-top:2px">${esc(l.note)}</div>`:''}</div>`}).join('')||'<div style="color:#777;font-size:13px;padding:6px 0">Пока пусто</div>',true)}<div style="height:4px"></div>`],
    ['pln','Подрядчики',w.lines.length?String(w.lines.length):'',`<div style="display:flex;gap:6px;margin:8px 0 4px">${[['ok','Договорились','#2d7a45','#e8f4ec'],['wait','Предбронь','#b07d12','#fbf1dc']].map(([k,tt,c,bgc])=>`<button data-a="plf" data-k="${k}" data-w="${esc(w.id)}" style="height:32px;padding:0 12px;border-radius:16px;font-size:12.5px;font-weight:600;border:1.5px solid ${c};background:${S.plf===k?c:bgc};color:${S.plf===k?'#fff':c}">${tt} · ${w.lines.filter(l=>(l.status==='ok'?'ok':'wait')===k).length}</button>`).join('')}</div>${w.lines.filter(l=>(l.status==='ok'?'ok':'wait')===S.plf).map(row).join('')||'<div style="color:#777;font-size:13px;padding:6px 0">Здесь пока никого</div>'}<div style="height:6px"></div>`],
    ['tm','Тайминг дня',(w.timing||[]).length?(w.timing||[]).length+' пунктов':'',timingBlock(w,true)+'<div style="height:8px"></div>'],
    ['ptk','Задачи',ptl?ptl+' на вас':'',(()=>{const mine=S.ptf==='pair';const prow=t=>{const dl=daysTo(t.due),late=!t.done&&dl!=null&&dl<0;return `<div class="prow" style="border-top:1px solid #f0ece8;padding:4px 0;font-size:13px"><div style="display:flex;justify-content:space-between;gap:8px"><b class="pt" style="font-weight:500;${t.done?'text-decoration:line-through;color:#999':''}">${esc(t.title)}</b><span style="font-size:11.5px;color:${t.done?'#2d7a45':late?'#b8323f':'#777'};white-space:nowrap">${t.done?'готово':'до '+esc(dshort(t.due))}</span></div>
@@ -606,27 +626,28 @@ $('sheet').addEventListener('click',e=>{
   if(a==='ptf'){S.ptf=b.dataset.k;const sc=$('panel').scrollTop;preview(wid);$('panel').scrollTop=sc;return}
   if(a==='plf'){S.plf=b.dataset.k;const sc=$('panel').scrollTop;preview(wid);$('panel').scrollTop=sc;return}
   if(a==='pdone'){T_.done=true;T_.doneBy='пара';if(S.mode==='couple')call('task',{wid,tid:T_.id}).catch(e=>toast('Не сохранилось: '+e.message));animDone(b,()=>{render();const sc=$('panel').scrollTop;preview(wid);$('panel').scrollTop=sc});return}
-  else if(a==='xls'){const rows=[['Подрядчик','Категория','Статус','Гостей','Цена, $','Итого, $','Предоплата, $','Осталось, $']].concat(W.lines.map(l=>[l.name,l.cat,l.status==='ok'?'Договорились':'Предбронь',l.mode==='person'?l.qty:'',l.price,lineTotal(l),l.prepaid,lineTotal(l)-l.prepaid]));const T=totals(W)['$'];rows.push(['Итого','','','','',T.sum,T.paid,T.sum-T.paid]);
+  else if(a==='xls'){const rows=[['Подрядчик','Категория','Статус','Кол-во','Цена, $','Итого, $','Предоплата, $','Осталось, $']].concat(W.lines.map(l=>[l.name,l.cat,l.status==='ok'?'Договорились':'Предбронь',l.mode&&l.mode!=='fixed'?l.qty:'',l.price,lineTotal(l),l.prepaid,lineTotal(l)-l.prepaid]));const T=totals(W)['$'];rows.push(['Итого','','','','',T.sum,T.paid,T.sum-T.paid]);
     navigator.clipboard.writeText(rows.map(r=>r.join('\t')).join('\n')).then(()=>{$('xmsg').textContent='Скопировано. Откройте Excel и вставьте (Cmd+V)'},()=>{$('xmsg').textContent='Не удалось скопировать в этом окне'});return}
   else if(a==='ldel'){W.lines=W.lines.filter(x=>x.id!==lid);render();wdetail(wid)}
   else if(a==='wdel')open(`<div class="bar"><h2>Удалить свадьбу?</h2><button class="x" data-a="wopen" data-w="${esc(wid)}" aria-label="Закрыть">×</button></div><p>${esc(W.names)} и вся смета пропадут.</p><div class="acts"><button class="btn" data-a="wopen" data-w="${esc(wid)}">Отмена</button><button class="btn pri" data-a="wdelok" data-w="${esc(wid)}">Удалить</button></div>`);
   else if(a==='wdelok'){S.weddings=S.weddings.filter(x=>x.id!==wid);close();render()}
 });
-$('sheet').addEventListener('input',e=>{if($('lf'))lcalc()});
+$('sheet').addEventListener('input',e=>{const t=e.target;if(t.type==='tel'){const f=fmtPhone(t.value)||'+998 ';if(t.value!==f){t.value=f;t.setSelectionRange(f.length,f.length)}}if($('lf'))lcalc()});
+$('sheet').addEventListener('focusin',e=>{const t=e.target;if(t.type==='tel'&&!t.value)t.value='+998 '});
 $('sheet').addEventListener('change',async e=>{
   if(e.target.id==='f_cat'){const x=isX(e.target.value);$('pbox').hidden=x;$('xnote').hidden=!x;return}
   if(e.target.dataset&&e.target.dataset.up){const f=e.target.files[0];if(!f)return;const W=S.weddings.find(x=>x.id===e.target.dataset.w);const T=W.tasks.find(x=>x.id===e.target.dataset.up);let url='';try{url=await upFile(f)}catch(er){toast('Файл не загрузился: '+er.message);return}T.file=f.name;T.fileUrl=url;T.done=true;T.doneBy='пара';if(S.mode==='couple')call('task',{wid:W.id,tid:T.id,file:f.name,fileUrl:url}).catch(er=>toast('Не сохранилось: '+er.message));animDone(e.target,()=>{render();preview(W.id)});return}
   if(e.target.dataset&&e.target.dataset.vf&&e.target.files[0]){const W=S.weddings.find(x=>x.id===e.target.dataset.vf);const F=e.target.files[0];try{W.vfileUrl=await upFile(F)}catch(er){toast('Файл не загрузился: '+er.message);return}W.vfile=F.name;render();const sc=$('panel').scrollTop;wdetail(W.id);$('panel').scrollTop=sc;return}
-  if(e.target.id==='d_photo'&&e.target.files[0]){const v=S.items.find(x=>x.id===e.target.dataset.id);v.photo=await shrink(e.target.files[0]);render();detail(v.id);return}
-  if(e.target.id==='c_photo'&&e.target.files[0]){cphoto=await shrink(e.target.files[0]);$('cprev').innerHTML=ava({photo:cphoto},80);return}
+  if(e.target.id==='d_photo'&&e.target.files[0]){const v=S.items.find(x=>x.id===e.target.dataset.id);const ph=await shrink(e.target.files[0]);e.target.value='';if(!ph)return;v.photo=ph;render();detail(v.id);return}
+  if(e.target.id==='c_photo'&&e.target.files[0]){{const ph=await shrink(e.target.files[0]);e.target.value='';if(!ph)return;cphoto=ph}$('cprev').innerHTML=ava({photo:cphoto},80);return}
   if(e.target.id==='l_vid'){const v=S.items.find(x=>x.id===e.target.value);if(v)$('l_name').value=v.name;lcalc();return}
   if($('lf')){lcalc();return}
   if(e.target.id!=='f_photo'||!e.target.files[0])return;
-  photo=await shrink(e.target.files[0]);const p=$('prev');p.style.backgroundImage=`url('${photo}')`;p.textContent='';
+  {const ph=await shrink(e.target.files[0]);e.target.value='';if(!ph)return;photo=ph}const p=$('prev');p.style.backgroundImage=`url('${photo}')`;p.textContent='';
 });
 $('sheet').addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;
-  if(f.id==='cf'){const first=$('c_first').value.trim(),last=$('c_last').value.trim();if(!first){$('err').textContent='Впишите имя';return}const i=+f.dataset.i;const name=(first+' '+last).trim();const d={name,first,last,phone:$('c_phone').value.trim(),photo:cphoto||''};
+  if(f.id==='cf'){const first=$('c_first').value.trim(),last=$('c_last').value.trim();if(!first){$('err').textContent='Впишите имя';return}const i=+f.dataset.i;const name=(first+' '+last).trim();const d={name,first,last,phone:$('c_phone').value.replace(/\D/g,'').length>3?$('c_phone').value.trim():'',photo:cphoto||'',photoAuto:false};
     if(i>=0){const old=S.team[i].name;S.team[i]=d;if(old!==name)S.weddings.forEach(w=>{if(w.managers)w.managers=w.managers.map(x=>x===old?name:x)})}else S.team.push(d);close();render();return}
   if(f.id==='mf'){const time=$('m_time').value,title=$('m_title').value.trim();if(!time||!title){$('err').textContent='Укажите время и что происходит';return}
     const W=S.weddings.find(x=>x.id===f.dataset.w);W.timing=W.timing||[];const d={time,title,note:$('m_note').value.trim()};
@@ -638,7 +659,7 @@ $('sheet').addEventListener('submit',e=>{
     render();if(S.view==='t')close();else wdetail(W.id);return}
   if(f.id==='wf'){const names=$('w_names').value.trim();if(!names){$('err').textContent='Впишите имена пары';return}
     const ms=[...document.querySelectorAll('.mg input:checked')].map(x=>x.value);if(!ms.length){$('err').textContent='Отметьте хотя бы одного ответственного';return}
-    const d={names,managers:ms,date:$('w_date').value,phoneG:$('w_pg').value.trim(),phoneB:$('w_pb').value.trim()};
+    const d={names,managers:ms,date:$('w_date').value,phoneG:$('w_pg').value.replace(/\D/g,'').length>3?$('w_pg').value.trim():'',phoneB:$('w_pb').value.replace(/\D/g,'').length>3?$('w_pb').value.trim():''};
     let id=f.dataset.w;if(id)Object.assign(S.weddings.find(x=>x.id===id),d);else{id='w'+Date.now();S.weddings.unshift({id,lines:[],tasks:[],timing:[],...d})}
     render();wdetail(id);return}
   if(f.id==='lf'){const name=$('l_name').value.trim();if(!name){$('err').textContent='Выберите из базы или впишите название';return}
@@ -647,7 +668,7 @@ $('sheet').addEventListener('submit',e=>{
     if(f.dataset.l)Object.assign(W.lines.find(x=>x.id===f.dataset.l),d);else W.lines.push({id:'l'+Date.now(),...d});
     render();wdetail(W.id);return}
   const name=$('f_name').value.trim();if(!name){$('err').textContent='Впишите имя';return}
-  const d={cat:$('f_cat').value,name,photo,ig:$('f_ig').value.trim().replace(/^@/,''),phone:$('f_phone').value.trim(),price:isX($('f_cat').value)?0:num($('f_price').value),unit:$('u_person').checked?'person':'fixed',notes:$('f_notes').value.trim(),joined:$('j1').checked,sex:$('sxf').checked?'f':'m'};
+  const d={cat:$('f_cat').value,name,photo,ig:$('f_ig').value.trim().replace(/^@/,''),phone:$('f_phone').value.replace(/\D/g,'').length>3?$('f_phone').value.trim():'',price:isX($('f_cat').value)?0:num($('f_price').value),unit:$('u_unit').value,notes:$('f_notes').value.trim(),sex:$('sxf').checked?'f':'m'};
   if(f.dataset.id){Object.assign(S.items.find(x=>x.id===f.dataset.id),d)}else S.items.unshift({id:'n'+Date.now(),...d});
   S.cat=d.cat;close();render();
 });
@@ -660,8 +681,8 @@ const start=async()=>{
   if(TGA){TGA.ready();TGA.expand();try{TGA.setHeaderColor('#000000');TGA.setBackgroundColor('#000000')}catch(e){}}
   if(!TGA||!TGA.initData){shell('<div class="empty" style="margin-top:30vh;text-align:center">Кабинет ToymaToy открывается через Telegram-бота.</div>');return}
   let st;try{st=await call('state')}catch(e){shell(`<div class="empty" style="margin-top:30vh;text-align:center">Не удалось загрузить кабинет. Закройте и откройте снова.<br><small>${esc(e.message)}</small></div>`);return}
-  S.mode=st.role;
-  if(st.role==='team'){S.team=st.team;S.items=st.items;S.weddings=st.weddings;S.meName=st.me&&st.me.name;remember('vendor',S.items);remember('wedding',S.weddings);remember('team',S.team);READY=true;render();return}
+  S.mode=st.role;S.tgPhoto=(TGA.initDataUnsafe&&TGA.initDataUnsafe.user&&TGA.initDataUnsafe.user.photo_url)||'';
+  if(st.role==='team'){S.team=st.team;S.items=st.items;S.weddings=st.weddings;S.meName=st.me&&st.me.name;remember('vendor',S.items);remember('wedding',S.weddings);remember('team',S.team);READY=true;{const me=S.team.find(t=>t.name===S.meName);if(me&&S.tgPhoto&&(!me.photo||me.photoAuto)&&me.photo!==S.tgPhoto){me.photo=S.tgPhoto;me.photoAuto=true}}render();return}
   if(st.role==='couple'){S.team=st.team.map(t=>Object.assign({first:t.name},t));S.items=st.items;S.weddings=[st.wedding];preview(st.wedding.id);embed();return}
   if(st.role==='vendor'){S.team=st.team.map(t=>Object.assign({first:t.name},t));S.items=[st.me];S.weddings=st.weddings;vprev(st.me.id);embed();return}
   if(st.role==='nophone'){shell('<div class="empty" style="margin-top:30vh;text-align:center">Сначала поделитесь номером в чате с ботом, потом откройте кабинет снова.</div>');return}
