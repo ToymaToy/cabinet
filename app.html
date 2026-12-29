@@ -232,6 +232,17 @@ h3{font-size:15px;margin:18px 0 8px;color:var(--mut);font-weight:600}
 .calc{color:var(--mut);font-size:13px;margin-top:8px}
 .cv{background:#fff;color:#111;border-radius:18px;padding:18px;margin-top:10px}
 </style>
+<style id="lqcss">
+.lq{position:relative}.lq-ind{position:absolute;left:0;top:6px;height:58px;border-radius:30px;z-index:0;pointer-events:none;transform-origin:center;background:linear-gradient(160deg,#28493f,#16302a);box-shadow:0 6px 16px rgba(20,40,35,.25);will-change:transform,width}
+.lq-ind.glass{background:linear-gradient(160deg,rgba(255,255,255,.6),rgba(255,255,255,.22));box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),inset 0 8px 16px rgba(255,255,255,.55),0 10px 24px rgba(20,40,35,.18);-webkit-backdrop-filter:blur(2px) saturate(1.6);backdrop-filter:blur(2px) saturate(1.6)}
+.lq>button{position:relative;z-index:1;-webkit-tap-highlight-color:transparent;touch-action:none}
+#cp .nav.lq button.on,body.org .tabs.lq button[aria-selected=true]{background:none!important;box-shadow:none!important;color:#fff}
+.lq-drag>button,.lq-move>button{color:#2f4640!important}
+.lq{touch-action:none}
+body.org header{padding-top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
+body.org .add{top:calc(14px + env(safe-area-inset-top) + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
+body.org .panel{max-height:calc(92vh - var(--tg-safe-area-inset-top,0px) - var(--tg-content-safe-area-inset-top,0px))}
+</style>
 <style id="orgtheme">
 body.org{color-scheme:light;--bg:#edf1ef;--card:rgba(255,255,255,.42);--line:rgba(23,36,31,.12);--ink:#17241f;--mut:#5d6f69;--acc:#1d3a33;--acc2:#2f7a57;
  background:radial-gradient(90% 45% at 15% 0%,rgba(255,255,255,.85) 0%,transparent 70%) fixed,radial-gradient(80% 50% at 100% 70%,rgba(140,170,160,.55) 0%,transparent 70%) fixed,linear-gradient(180deg,#edf1ef 0%,#c9d5d1 30%,#8fa59e 68%,#5d7770 100%) fixed;background-color:#5d7770;min-height:100vh}
@@ -807,6 +818,37 @@ $('sheet').addEventListener('submit',e=>{
 });
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
+
+// ===== Жидкое меню: выделение перетекает за пальцем =====
+function liquidNav(nav,isOn){if(!nav||nav._lq)return;nav._lq=1;nav.classList.add('lq');
+ const ind=document.createElement('div');ind.className='lq-ind';nav.insertBefore(ind,nav.firstChild);
+ const btns=()=>[...nav.querySelectorAll('button')].filter(b=>b.offsetParent!==null);
+ const R=b=>({l:b.offsetLeft,w:b.offsetWidth,t:b.offsetTop,h:b.offsetHeight});
+ let cur=null,anim=null;
+ const set=(l,w,sx,sy)=>{ind.style.transform=`translate(${l}px,0) scale(${sx||1},${sy||1})`;ind.style.width=w+'px'};
+ function sync(go){const b=btns().find(isOn);if(!b)return;const r=R(b);ind.style.top=r.t+'px';ind.style.height=r.h+'px';
+  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(!cur||!go||reduce){anim&&anim.cancel();set(r.l,r.w);cur=r;ind.classList.remove('glass');return}
+  const a=cur;cur=r;anim&&anim.cancel();const L=Math.min(a.l,r.l),Rr=Math.max(a.l+a.w,r.l+r.w);
+  ind.classList.add('glass');nav.classList.add('lq-move');
+  anim=ind.animate([{transform:`translate(${a.l}px,0) scale(1,1)`,width:a.w+'px'},{transform:`translate(${L+(Rr-L)*.15}px,0) scale(1.04,1.12)`,width:(Rr-L)*.7+'px',offset:.42},{transform:`translate(${r.l}px,0) scale(1,1)`,width:r.w+'px'}],{duration:520,easing:'cubic-bezier(.3,1.3,.45,1)'});
+  set(r.l,r.w);anim.onfinish=()=>{ind.classList.remove('glass');nav.classList.remove('lq-move');anim=null}}
+ new MutationObserver(ms=>{if(ms.some(m=>m.target!==ind&&m.target.tagName==='BUTTON'))sync(true)}).observe(nav,{subtree:true,attributes:true,attributeFilter:['class','aria-selected']});
+ addEventListener('resize',()=>sync(false));requestAnimationFrame(()=>sync(false));
+ let drag=null;
+ nav.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;drag={x0:e.clientX,id:e.pointerId,moved:false,off:e.clientX-nav.getBoundingClientRect().left}});
+ nav.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.moved&&Math.abs(e.clientX-drag.x0)<8)return;
+  if(!drag.moved){drag.moved=true;try{nav.setPointerCapture(e.pointerId)}catch(er){}anim&&anim.cancel();ind.classList.add('glass');nav.classList.add('lq-drag')}
+  const w=cur?cur.w:60,x=e.clientX-nav.getBoundingClientRect().left;const bs=btns(),min=bs[0].offsetLeft,max=bs[bs.length-1].offsetLeft+bs[bs.length-1].offsetWidth-w;
+  const l=Math.max(min,Math.min(max,x-w/2));const v=Math.min(1.12,1+Math.abs(e.movementX||0)/40);set(l,w,1.06*v>1.15?1.15:1.06*v,1.12);ind._l=l});
+ const end=e=>{if(!drag)return;const d=drag;drag=null;nav.classList.remove('lq-drag');if(!d.moved)return;
+  const x=e.clientX-nav.getBoundingClientRect().left;const bs=btns();let best=bs[0],bd=1e9;bs.forEach(b=>{const c=b.offsetLeft+b.offsetWidth/2,dd=Math.abs(c-x);if(dd<bd){bd=dd;best=b}});
+  cur={l:ind._l??cur.l,w:cur.w,t:cur.t,h:cur.h};
+  if(isOn(best))sync(true);else best.click();
+  const stop=ev=>{ev.stopPropagation();ev.preventDefault()};nav.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>nav.removeEventListener('click',stop,{capture:true}),60)};
+ nav.addEventListener('pointerup',end);nav.addEventListener('pointercancel',end);
+ return sync}
+
 // ===== Кабинет пары (новый вид) =====
 const AS_BACK=()=>new URLSearchParams(location.search).get('as')?`<a href="${location.pathname}${location.hash}" style="position:fixed;z-index:6;top:calc(8px + var(--tg-content-safe-area-inset-top,0px) + var(--tg-safe-area-inset-top,0px));right:12px;background:#16302a;color:#fff;font:700 12px Manrope,sans-serif;padding:8px 12px;border-radius:999px;text-decoration:none">← Мой кабинет</a>`:'';
 const CP={t:'home',w:null,side:'g'};
@@ -980,7 +1022,7 @@ function coupleApp(w,side){
   const ic={home:'<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/>',tasks:'<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5M9 12.5l2 2 4-4"/>',wed:'<circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M7.5 6.5 9 4.5l1.5 2"/>',acc:'<circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20.5c.7-3.6 3.6-5.8 7.2-5.8s6.5 2.2 7.2 5.8"/>'};
   const lb={home:'Главная',tasks:'Задачи',wed:'Свадьба',acc:'Аккаунт'};
   root.innerHTML=`${AS_BACK()}<div class="body"><div class="in"></div></div><nav class="nav">${Object.keys(lb).map(k=>`<button data-cpt="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>${lb[k]}</button>`).join('')}</nav>`;
-  document.body.appendChild(root);
+  document.body.appendChild(root);liquidNav(root.querySelector('.nav'),b=>b.classList.contains('on'));
   root.addEventListener('click',e=>{
     const n=e.target.closest('[data-cpt]');if(n){CP.t=n.dataset.cpt;cpRender();return}
     const g=e.target.closest('[data-cpgo]');if(g){CP.t=g.dataset.cpgo;cpRender();return}
@@ -1075,7 +1117,7 @@ function vendorApp(st){
   const ic={home:'<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/>',weds:'<circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M7.5 6.5 9 4.5l1.5 2"/>',acc:'<circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20.5c.7-3.6 3.6-5.8 7.2-5.8s6.5 2.2 7.2 5.8"/>'};
   const lb={home:'Главная',weds:'Свадьбы',acc:'Аккаунт'};
   root.innerHTML=`${AS_BACK()}<div class="body"><div class="in"></div></div><nav class="nav">${Object.keys(lb).map(k=>`<button data-cpt="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>${lb[k]}</button>`).join('')}</nav>`;
-  document.body.appendChild(root);
+  document.body.appendChild(root);liquidNav(root.querySelector('.nav'),b=>b.classList.contains('on'));
   root.addEventListener('click',e=>{
     const n=e.target.closest('[data-cpt]');if(n){VP.t=n.dataset.cpt;vpRender();return}
     const g=e.target.closest('[data-vpgo]');if(g){VP.t=g.dataset.vpgo;vpRender();return}
@@ -1094,12 +1136,13 @@ const shell=(html)=>{document.body.classList.add('solo');$('panel').innerHTML=`<
 const clean=()=>{$('panel').querySelectorAll(':scope>.bar,:scope>.calc,:scope>.tg,:scope>p.calc').forEach(x=>x.remove())};
 const embed=()=>{document.body.classList.add('solo');clean();new MutationObserver(clean).observe($('panel'),{childList:true})};
 const start=async()=>{
-  if(TGA){TGA.ready();TGA.expand();try{TGA.setHeaderColor('#000000');TGA.setBackgroundColor('#000000')}catch(e){}}
+  if(TGA){TGA.ready();TGA.expand();try{TGA.setHeaderColor('#edf1ef');TGA.setBackgroundColor('#edf1ef');TGA.setBottomBarColor&&TGA.setBottomBarColor('#5d7770')}catch(e){}
+    try{if(TGA.isVersionAtLeast&&TGA.isVersionAtLeast('8.0')&&/ios|android/.test(TGA.platform||'')){TGA.requestFullscreen();TGA.disableVerticalSwipes&&TGA.disableVerticalSwipes()}}catch(e){}}
   if(!TGA||!TGA.initData){shell('<div class="empty" style="margin-top:30vh;text-align:center">Кабинет ToymaToy открывается через Telegram-бота.</div>');return}
   const AS=new URLSearchParams(location.search).get('as');let st;try{st=await call('state',AS?{as:AS}:{})}catch(e){shell(`<div class="empty" style="margin-top:30vh;text-align:center">Не удалось загрузить кабинет. Закройте и откройте снова.<br><small>${esc(e.message)}</small></div>`);return}
   S.mode=st.role;S.tgPhoto=(TGA.initDataUnsafe&&TGA.initDataUnsafe.user&&TGA.initDataUnsafe.user.photo_url)||'';
   if(AS&&st.role==='team'){shell(`<div class="empty" style="margin-top:30vh;text-align:center">Ваш номер пока не добавлен как ${AS==='couple'?'жених или невеста':'подрядчик'}.<br><br><a href="${location.pathname}${location.hash}" style="color:#fff">← Вернуться в мой кабинет</a></div>`);return}
-  if(st.role==='team'){document.body.classList.add('org');try{TGA.setHeaderColor('#edf1ef');TGA.setBackgroundColor('#edf1ef')}catch(e){}
+  if(st.role==='team'){document.body.classList.add('org');setTimeout(()=>liquidNav(document.querySelector('.tabs'),b=>b.getAttribute('aria-selected')==='true'),0);try{TGA.setHeaderColor('#edf1ef');TGA.setBackgroundColor('#edf1ef')}catch(e){}
     S.team=st.team.slice().sort((x,y)=>(y.name===(st.me&&st.me.name))-(x.name===(st.me&&st.me.name))||(y.role==='owner')-(x.role==='owner'));S.items=st.items;S.weddings=st.weddings;S.meName=st.me&&st.me.name;remember('vendor',S.items);remember('wedding',S.weddings);remember('team',S.team);READY=true;{const me=S.team.find(t=>t.name===S.meName);if(me&&S.tgPhoto&&(!me.photo||me.photoAuto)&&me.photo!==S.tgPhoto){me.photo=S.tgPhoto;me.photoAuto=true}}{const un=TGA.initDataUnsafe&&TGA.initDataUnsafe.user&&TGA.initDataUnsafe.user.username;const me2=S.team[0];if(un&&me2&&!me2.tg){me2.tg=un}}render();return}
   if(st.role==='couple'){S.team=st.team.map(t=>Object.assign({first:t.name},t));S.items=st.items;S.weddings=[st.wedding];coupleApp(st.wedding,st.side);return}
   if(st.role==='vendor'){S.team=st.team.map(t=>Object.assign({first:t.name},t));S.items=[st.me];S.weddings=st.weddings;vendorApp(st);return}
