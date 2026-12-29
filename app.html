@@ -1153,9 +1153,9 @@ function cpView(){
   return '';
 }
 function cpTg(un,ph){const u=un?'https://t.me/'+un:'https://t.me/+'+ph;try{TGA&&TGA.openTelegramLink?TGA.openTelegramLink(u):window.open(u)}catch(er){location.href=u}}
-function cpCall(dg,nm){const pretty=fmtPhone(dg);const ov=document.createElement('div');ov.className='cpcall';ov.innerHTML=`<div class="cpbox" role="dialog" aria-label="Позвонить"><b>${esc(nm)}</b><div class="cpnum">${esc(pretty)}</div><a class="btn2" href="tel:+${dg}">Позвонить</a><button class="btn2 lt" data-copy>Скопировать номер</button><button class="btn2 lt" data-close>Отмена</button></div>`;
+function cpCall(dg,nm){const pretty=fmtPhone(dg);const ov=document.createElement('div');ov.className='cpcall';ov.innerHTML=`<div class="cpbox" role="dialog" aria-label="Позвонить"><b>${esc(nm)}</b><div class="cpnum">${esc(pretty)}</div><a class="btn2" href="tel:+${dg}" data-dial>Позвонить</a><button class="btn2 lt" data-copy>Скопировать номер</button><button class="btn2 lt" data-close>Отмена</button></div>`;
  document.getElementById('cp').appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));
- ov.addEventListener('click',async e=>{if(e.target===ov||e.target.closest('[data-close]')){ov.classList.remove('on');setTimeout(()=>ov.remove(),300);return}
+ ov.addEventListener('click',async e=>{if(e.target.closest('[data-dial]')){const W=window.Telegram&&Telegram.WebApp;if(W&&W.initData&&W.openLink){e.preventDefault();W.openLink('https://toymatoy.github.io/cabinet/call.html#'+dg)}return}if(e.target===ov||e.target.closest('[data-close]')){ov.classList.remove('on');setTimeout(()=>ov.remove(),300);return}
   if(e.target.closest('[data-copy]')){try{await navigator.clipboard.writeText('+'+dg)}catch(er){}e.target.closest('[data-copy]').textContent='Скопировано ✓'}})}
 const CP_PARENT={done:'tasks',vendors:'wed',timing:'wed',base:'wed',seat:'wed'};
 function cpRender(keep){const b=document.querySelector('#cp .body');const sc=b.scrollTop;document.querySelector('#cp .in').innerHTML=cpView();if(CP.t==='seat')requestAnimationFrame(()=>cpSeatMount(CP.w));const p=CP_PARENT[CP.t]||CP.t;document.querySelectorAll('#cp .nav button').forEach(x=>x.classList.toggle('on',x.dataset.cpt===p));b.scrollTop=keep?sc:0}
