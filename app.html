@@ -1301,6 +1301,8 @@ const start=async()=>{
 };
 start().finally(()=>document.documentElement.classList.add('ready'));
 }
+
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href^="tel:"]');if(!a||a.hasAttribute('data-dial'))return;const W=window.Telegram&&Telegram.WebApp;if(!(W&&W.initData&&W.openLink))return;const d=a.getAttribute('href').replace(/\D/g,'');if(!d)return;e.preventDefault();W.openLink('https://toymatoy.github.io/cabinet/call.html#'+d)},true);
 </script>
 </body>
 </html>
