@@ -231,7 +231,7 @@ h3{font-size:15px;margin:18px 0 8px;color:var(--mut);font-weight:600}
 {
 const CATS = ['Площадки','Ведущие','Музыка','Фото и видео','Машины'];
 const UNITS={fixed:'Фиксированная',person:'За гостя',hour:'За час',item:'За позицию'};const USUF={person:' за гостя',hour:' за час',item:' за позицию'};const QLBL={person:'Гостей',hour:'Часов',item:'Количество'};const QSHORT={person:'гостей',hour:'ч',item:'шт'};
-const EXTRA = ['Декор','Торт','Букет'];const ALLC=[...CATS,...EXTRA];const isX=c=>EXTRA.includes(c);
+const EXTRA = ['Дополнительно'];const ALLC=[...CATS,...EXTRA];const isX=c=>c==='Дополнительно'||['Декор','Торт','Букет'].includes(c);
 const SEED = []; // база подрядчиков пустая, заполняем сами
 
 const KEY='tt_vendors_v6';
@@ -305,11 +305,11 @@ function confirmDel(id){
 }
 let photo='';
 function form(id){
-  const v=S.items.find(x=>x.id===id)||{id:'',cat:S.cat==='Дополнительно'?'Декор':S.cat,name:'',price:0,unit:'fixed',notes:'',ig:'',phone:'',photo:''};
+  const v=S.items.find(x=>x.id===id)||{id:'',cat:S.cat,name:'',price:0,unit:'fixed',notes:'',ig:'',phone:'',photo:''};
   photo=v.photo;
   open(`<div class="bar"><h2>${v.id?'Изменить':'Новый подрядчик'}</h2><button class="x" data-a="close" aria-label="Закрыть">×</button></div>
   <form id="fm" data-id="${esc(v.id)}">
-   <label for="f_cat">Категория</label><select id="f_cat" class="f">${CATS.map(c=>`<option${c===v.cat?' selected':''}>${esc(c)}</option>`).join('')}<optgroup label="Дополнительно">${EXTRA.map(c=>`<option${c===v.cat?' selected':''}>${esc(c)}</option>`).join('')}</optgroup></select>
+   <label for="f_cat">Категория</label><select id="f_cat" class="f">${CATS.map(c=>`<option${c===v.cat?' selected':''}>${esc(c)}</option>`).join('')}<option${isX(v.cat)?' selected':''}>Дополнительно</option></select>
    <label for="f_name">Имя или название</label><input id="f_name" class="f" value="${esc(v.name)}" autocomplete="off">
    <label>Фото</label><div class="up"><label for="f_photo" class="pick" aria-label="Выбрать фото"><div class="ph" id="prev"${bg(v.photo)}>${v.photo?'':'+'}</div></label><input id="f_photo" class="vh" type="file" accept="image/*"><span class="calc" style="margin:0">Нажмите на квадрат, чтобы выбрать фото</span></div>
    <label for="f_ig">Instagram</label><input id="f_ig" class="f" value="${esc(v.ig)}" placeholder="ник без @" autocomplete="off">
