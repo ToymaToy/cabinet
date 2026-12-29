@@ -274,7 +274,7 @@ body.org .sheet{background:rgba(20,35,30,.45)}
 body.org .panel{background:linear-gradient(180deg,#f1f4f2 0%,#dfe7e4 100%);border:1px solid rgba(255,255,255,.8)}
 body.org .panel .grp,body.org .panel .item,body.org .panel .tbox{background:rgba(255,255,255,.7)}
 body.org .cv{background:rgba(255,255,255,.75)}
-body.org .back{color:#3d4f49;font-weight:700}
+body.org .back{position:sticky;top:calc(8px + var(--tg-content-safe-area-inset-top,0px) + var(--tg-safe-area-inset-top,0px));z-index:9;display:inline-flex;align-items:center;min-height:38px;color:#17241f;font-weight:700;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:999px;padding:6px 16px 6px 12px;margin-top:8px;box-shadow:0 6px 18px rgba(20,40,35,.12)}
 body.org header img,body.org img.hlogo,body.org .logo{filter:brightness(0)!important;opacity:.78}
 body.org .pk{border-color:#edf1ef}
 body.org .empty{color:var(--mut)}
@@ -1037,12 +1037,12 @@ body.cp .crop{z-index:100}
 #cp .cup input{display:none}
 #cp .task.strike .tt b{text-decoration:line-through;color:#7d8a85}#cp .task.strike .cup{background:rgba(47,122,87,.16);color:var(--ok)}
 #cp .task.gone{transform:translateX(110%);opacity:0;max-height:0;margin-top:0;padding-top:0;padding-bottom:0;border-width:0}
-#cp .more{display:flex;align-items:center;justify-content:space-between;background:var(--card);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.6);border-radius:22px;padding:15px 16px;margin-top:10px;font-weight:700;font-size:14.5px;cursor:pointer;width:100%;color:var(--ink);font-family:Manrope,sans-serif;text-align:left}
+#cp .more{height:58px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;background:var(--card);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.6);border-radius:22px;padding:15px 16px;margin-top:10px;font-weight:700;font-size:14.5px;cursor:pointer;width:100%;color:var(--ink);font-family:Manrope,sans-serif;text-align:left}
 #cp .more small{color:var(--mut);font-weight:600;font-size:12.5px;margin-right:6px}
 #cp .more span{display:flex;align-items:center}
 #cp svg.ch{width:18px;height:18px}
 #cp .link{display:flex;justify-content:center;gap:4px;align-items:center;padding:12px 0 2px;border:0;border-top:1px solid var(--line);background:none;width:100%;font:700 13.5px Manrope,sans-serif;color:var(--ink);cursor:pointer}
-#cp .back{display:inline-flex;align-items:center;gap:6px;font:700 14px Manrope,sans-serif;color:#3d4f49;cursor:pointer;margin-bottom:6px;border:0;background:none;padding:0}
+#cp .back{position:sticky;top:calc(8px + var(--tg-content-safe-area-inset-top,0px) + var(--tg-safe-area-inset-top,0px));z-index:5;display:inline-flex;align-items:center;gap:6px;font:700 14px Manrope,sans-serif;color:#17241f;cursor:pointer;margin:0 0 10px -4px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:999px;padding:9px 16px 9px 10px;box-shadow:0 6px 18px rgba(20,40,35,.12)}
 #cp .est{display:flex;gap:16px;align-items:center}
 #cp .ring2{width:92px;height:92px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--dark) calc(var(--p)*1%),rgba(255,255,255,.5) 0)}
 #cp .ring2>div{width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.75);display:grid;place-items:center;text-align:center;line-height:1}
@@ -1132,7 +1132,7 @@ function cpView(){
     <div class="card est"><div class="ring2" style="--p:${p}"><div><div><b>${p}%</b><small>оплачено</small></div></div></div><div style="flex:1;min-width:0"><div class="lbl">Смета</div><div class="csum">${fmt(T.sum)} $</div><div class="ckv"><span>Оплачено</span>${fmt(T.paid)} $</div><div class="ckv"><span>Осталось</span>${fmt(T.sum-T.paid)} $</div></div></div>
     <div class="h2">Подрядчики</div>
     <div class="card">${vends.length?vends.slice(0,3).map(l=>cp_vendRow(w,l)).join('')+(vends.length>3?`<button class="link" data-cpgo="vendors">Все подрядчики · ${vends.length} ${cp_CH}</button>`:''):'<div class="empty">Подрядчиков пока нет</div>'}</div>
-    <button class="more" data-cpgo="base">База подрядчиков<span><small>посмотреть всех</small>${cp_CH}</span></button>
+    <button class="more" data-cpgo="base">База подрядчиков<span><small>${(CP.base||[]).length} ${cp_plural((CP.base||[]).length,'подрядчик','подрядчика','подрядчиков')}</small>${cp_CH}</span></button>
     ${w.plan&&w.plan.els&&w.plan.els.length?(()=>{const q=plStats(w.plan,w.seats);return `<button class="more" data-cpgo="seat">Рассадка<span><small>${q.f} из ${q.tot} гостей</small>${cp_CH}</span></button>`})():''}
     <button class="more" data-cpgo="timing">Тайминг дня<span><small>${tm?tm+' '+cp_plural(tm,'пункт','пункта','пунктов'):'пока пусто'}</small>${cp_CH}</span></button>`}
   if(t==='base')return cpBaseHTML();
