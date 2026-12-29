@@ -401,7 +401,7 @@ function hot(){
   $('later').innerHTML='';
 }
 function profHead(){const m=S.team[0];$('prof').innerHTML=`${ava(m,72)}<span><b>${esc(m.name)}</b><small>${m.role==='owner'?'Владелец':'Менеджер'}${m.phone?' · '+esc(m.phone):''}</small><span class="edit">Изменить профиль</span></span>`}
-function clist(){profHead();$('clist').innerHTML=S.team.map((m,i)=>`<button data-c="${i}"${i?' style="border-top:1px solid var(--line)"':''}><span style="display:flex;align-items:center;gap:12px">${ava(m,36)}<span>${esc(m.name)}<small style="display:block;color:var(--mut);font-size:12px">${i===0?'Владелец':'Менеджер'}${m.phone?' · '+esc(m.phone):''}</small></span></span></button>`).join('')}
+function clist(){profHead();$('clist').innerHTML=S.team.map((m,i)=>`<button data-c="${i}"${i?' style="border-top:1px solid var(--line)"':''}><span style="display:flex;align-items:center;gap:12px">${ava(m,36)}<span>${esc(m.name)}<small style="display:block;color:var(--mut);font-size:12px">${m.role==='owner'?'Владелец':'Менеджер'}${m.phone?' · '+esc(m.phone):''}</small></span></span></button>`).join('')}
 let cphoto=null;
 function cform(i){const m=S.team[i]||{first:'',last:'',phone:'',photo:''};cphoto=m.photo||'';
   open(`<div class="bar"><h2>${i===0?'Мой профиль':i>0?'Участник команды':'Новый участник'}</h2><button class="x" data-a="close" aria-label="Закрыть">×</button></div>
