@@ -1251,8 +1251,8 @@ function vpView(){
   if(t==='meets'){const ms=vpMeets();return cp_backBtn('home','Встречи').replace('data-cpgo','data-vpgo')+`<div class="card">${ms.length?ms.map(m=>vpMeetRow(m,true)).join(''):'<div class="empty">Ближайших встреч пока нет</div>'}</div>`}
   if(t==='weds'){const up=vpUp(),ps=vpPast(),pre=VP.pre.slice().sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1);const isPre=VP.wt==='pre';
     return `<div class="t1">Свадьбы</div><div class="seg" style="margin-bottom:6px"><button data-vpwt="ok" class="${isPre?'':'on'}">Договорились · ${up.length}</button><button data-vpwt="pre" class="${isPre?'on':''}">Предбронь · ${pre.length}</button></div>
-    ${isPre?(pre.length?pre.map(vpPreCard).join(''):'<div class="card" style="margin-top:10px"><div class="empty">Предброней пока нет</div></div>'):(up.length?up.map(vpWcard).join(''):'<div class="card" style="margin-top:10px"><div class="empty">Предстоящих свадеб пока нет</div></div>')+(ps.length?`<button class="more" data-vpgo="past">Проведённые<span><small>${ps.length}</small>${cp_CH}</span></button>`:'')}`}
-  if(t==='past')return cp_backBtn(VP.pastFrom||'weds','Проведённые свадьбы').replace('data-cpgo','data-vpgo')+vpPast().map(vpWcard).join('');
+    ${isPre?(pre.length?pre.map(vpPreCard).join(''):'<div class="card" style="margin-top:10px"><div class="empty">Предброней пока нет</div></div>'):(up.length?up.map(vpWcard).join(''):'<div class="card" style="margin-top:10px"><div class="empty">Предстоящих свадеб пока нет</div></div>')}`}
+  if(t==='past'){const ps=vpPast();return cp_backBtn(VP.pastFrom||'acc','Проведённые свадьбы').replace('data-cpgo','data-vpgo')+(ps.length?ps.map(vpWcard).join(''):'<div class="card"><div class="empty">Проведённых свадеб пока нет</div></div>')}
   if(t==='wd'){const w=VP.ws.find(x=>x.id===VP.wid);if(!w)return '';const past=daysTo(w.date)<0;const ts=(w.vtasks||[]).map(x=>Object.assign({_w:w},x));const op=ts.filter(x=>!x.done).sort(tsort);const ms=(w.vmeet||[]).map(m=>Object.assign({_w:w},m)).filter(m=>daysTo(m.date)>=0).sort((a,b)=>(a.date+(a.time||''))<(b.date+(b.time||''))?-1:1);const tm=(w.timing||[]).slice().sort((x,y)=>x.time<y.time?-1:1);
     return cp_backBtn(past?'past':'weds',esc(w.names)).replace('data-cpgo','data-vpgo')+`<div style="margin-top:-6px">${vpPills(w)}</div>${vpArr(w,false)}
     ${op.length?'<div class="h2">Задачи</div>'+op.map(x=>vpTaskRow(x,false)).join(''):''}
@@ -1264,12 +1264,12 @@ function vpView(){
     const phI='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
     const team=S.team.slice().sort((a,b)=>(b.role==='owner')-(a.role==='owner')).map(m=>{const dg=(m.phone||'').replace(/\D/g,'');return `<div class="team">${cp_avBox(m.name,m.photo)}<div class="tt"><b>${esc(m.name)}</b><small>${m.role==='owner'?'Организатор':'Менеджер'}</small></div><span class="btns">${dg?`<button class="call tg" data-cptg="${esc(m.tg||'')}" data-ph="${dg}" aria-label="Написать в Telegram">${tgI}</button><button class="call" data-cpcall="${dg}" data-nm="${esc(m.name||n||'')}" aria-label="Позвонить">${phI}</button>`:''}</span></div>`}).join('');
     return `<div class="acc"><div style="min-width:0"><div class="names">${esc(me.name)}</div><div class="pills"><span class="pill">${esc(role)}</span></div></div><div style="text-align:center;flex:none">${cp_avBox(me.name,ph,'me')}<label class="chg">Сменить фото<input type="file" accept="image/*" data-vpphoto></label></div></div>
-    <div class="card" style="margin-top:16px"><div class="ctwo"><div><small>Свадеб с нами</small><b>${n}</b></div><div><small>Телефон</small><b>${esc(fmtPhone(me.phone||'')||'—')}</b></div></div></div>
-    ${(()=>{const ps=vpPast();return ps.length?`<div class="h2">Проведённые свадьбы · ${ps.length}</div>${ps.slice(0,2).map(vpWcard).join('')}${ps.length>2?`<button class="more" data-vpgo="past" data-from="acc">Все проведённые<span><small>${ps.length}</small>${cp_CH}</span></button>`:''}`:''})()}
+    <div class="card" style="margin-top:16px"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><small style="font-size:13px;color:#6b7f78">Телефон</small><b style="font-size:16px">${esc(fmtPhone(me.phone||'')||'—')}</b></div></div>
+    ${(()=>{const n=vpPast().length;return `<button class="more" data-vpgo="past" data-from="acc" style="margin-top:12px">Проведённые свадьбы<span><small>${n}</small>${cp_CH}</span></button>`})()}
     <div class="h2">Команда ToymaToy</div><div class="card">${team||'<div class="empty">Команда пока не указана</div>'}</div><div class="ver">ToymaToy</div>`}
   return '';
 }
-const VP_PARENT={tasks:'home',meets:'home',past:'weds',wd:'weds'};
+const VP_PARENT={tasks:'home',meets:'home',past:'acc',wd:'weds'};
 function vpRender(keep){const b=document.querySelector('#cp .body');const sc=b.scrollTop;document.querySelector('#cp .in').innerHTML=vpView();const p=VP_PARENT[VP.t]||VP.t;document.querySelectorAll('#cp .nav button').forEach(x=>x.classList.toggle('on',x.dataset.cpt===p));b.scrollTop=keep?sc:0}
 function vendorApp(st){
   VP.me=st.me;VP.ws=st.weddings||[];VP.pre=st.pre||[];
