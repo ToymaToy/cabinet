@@ -148,7 +148,9 @@ async function stateFor(r: Awaited<ReturnType<typeof rolesFor>>, as = "") {
     const vids = [...new Set((w.lines || []).map((l: any) => l.vid).filter(Boolean))];
     const { data: vs } = vids.length ? await db.from("vendors").select("data").in("id", vids) : { data: [] as any[] };
     const side = normPhone(w.phoneB || "") === r.phone ? "b" : "g";
-    return { role: "couple", side, wedding: w, items: (vs ?? []).map((x: any) => PUBLIC_V(x.data)), team: teamAll.filter((t) => (w.managers || []).includes(t.name)).map(teamPublic) };
+    const { data: allV } = await db.from("vendors").select("data");
+    const base = (allV ?? []).map((x: any) => x.data).filter((v: any) => v && v.name && !String(v.name).includes("(тест)")).map((v: any) => ({ id: v.id, cat: v.cat, name: v.name, photo: v.photo || "", ig: v.ig || "", about: v.about || "", price: v.price || 0, unit: v.unit || "", gallery: v.gallery || [], halls: (v.halls || []).map((h: any) => ({ name: h.name, price: h.price || 0, cap: h.cap || 0 })) }));
+    return { role: "couple", side, base, wedding: w, items: (vs ?? []).map((x: any) => PUBLIC_V(x.data)), team: teamAll.filter((t) => (w.managers || []).includes(t.name)).map(teamPublic) };
   }
   if (r.vendor) {
     const vid = r.vendor.id;
@@ -201,6 +203,7 @@ async function put(kind: string, item: any) {
     if (error) throw error;
   } else if (kind === "wedding") {
     const { data: prev } = await db.from("weddings").select("data").eq("id", item.id).maybeSingle();
+    if (prev?.data?.seats) item.seats = prev.data.seats;
     const { error } = await db.from("weddings").upsert({
       id: item.id, date: item.date || null, phone_groom: normPhone(item.phoneG), phone_bride: normPhone(item.phoneB), data: item, updated_at: new Date().toISOString(),
     });
@@ -256,6 +259,17 @@ async function api(body: any) {
       const targets = (team ?? []).filter((x) => x.data?.role === "owner" || (w.managers || []).includes(x.data?.name)).map((x) => x.phone);
       for (const u of await tgIdsForPhones(targets)) await tg("sendMessage", { chat_id: u.tg_id, text });
     }
+    return json({ ok: true });
+  }
+  if (r.couple.length && op === "seat") {
+    const row = r.couple.find((w) => w.id === body.wid) ?? r.couple[0];
+    const w = row.data;
+    const el = (w.plan?.els || []).find((e: any) => e.id === body.tid && (e.t === "round" || e.t === "long"));
+    if (!el) return json({ error: "no table" }, 404);
+    const names = (Array.isArray(body.names) ? body.names : []).slice(0, el.seats || 24).map((x: any) => String(x || "").slice(0, 60));
+    w.seats = w.seats || {};
+    w.seats[el.id] = names;
+    await db.from("weddings").update({ data: w, updated_at: new Date().toISOString() }).eq("id", row.id);
     return json({ ok: true });
   }
   if (r.vendor && op === "vphoto") {
