@@ -20,12 +20,12 @@ button{cursor:pointer}
 </head>
 <body>
 <style>
-.wrap{max-width:640px;margin:0 auto;padding:18px 16px 170px}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 140px}
 h1{font-size:30px;line-height:1.1;margin:18px 0 4px;font-weight:600}
 .sub{margin:0 0 14px;color:var(--mut);font-size:14px}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;background:rgba(14,14,14,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-.tabs button{flex:1;max-width:160px;display:flex;flex-direction:column;align-items:center;gap:3px;height:52px;justify-content:center;border:0;background:none;font-size:11px;font-weight:600;color:var(--mut);transition:color .15s}
-.tabs button[aria-selected=true]{color:var(--ink)}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(26px + env(safe-area-inset-bottom));z-index:20;display:flex;gap:4px;width:min(92vw,420px);padding:6px;border-radius:36px;background:#141418;border:1px solid rgba(255,255,255,.08);box-shadow:0 14px 40px rgba(0,0,0,.55)}
+.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:64px;border:0;border-radius:30px;background:none;font-size:12px;font-weight:600;color:#b9b9c0;transition:background .2s,color .2s}
+.tabs button[aria-selected=true]{color:#fff;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
 .wc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .wc b{font-size:18px;font-weight:600}
 .wc .meta{color:var(--mut);font-size:13px;margin:2px 0 10px}
@@ -102,6 +102,8 @@ h1{font-size:30px;line-height:1.1;margin:18px 0 4px;font-weight:600}
 .subch{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}.subch[hidden]{display:none}.subch button{font-size:12.5px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mut);font-family:inherit}.subch button[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}.lnote{display:block;margin-top:3px;color:var(--ink);opacity:.75}
 .crop{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center}.crbox{display:flex;flex-direction:column;gap:14px;align-items:center}.crt{font-size:16px;font-weight:600}.crv{position:relative;overflow:hidden;border-radius:18px;touch-action:none;cursor:grab;background:#111;outline:1px solid rgba(255,255,255,.25)}.crv img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}.crz{display:flex;flex-direction:column;gap:6px;width:100%;font-size:13px;color:var(--mut)}.crz input{width:100%}.cra{display:flex;gap:10px;width:100%}.cra .btn{flex:1}
 input.f,select.f{height:48px;min-height:48px;box-sizing:border-box}input.f[type=date]{-webkit-appearance:none;appearance:none;line-height:26px;padding-top:10px;padding-bottom:10px;color:var(--ink)}input.f[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}input.f[type=date]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.6}
+.plist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--card)}.prow{display:flex;align-items:center;gap:10px;min-height:54px;padding:10px 16px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font-size:15.5px;text-align:left;width:100%}.prow:first-child{border-top:0}.prow span{flex:1}.prow small{color:var(--mut);font-size:12.5px}.prow i{font-style:normal;color:var(--mut);font-size:20px}.l2h{display:flex;gap:12px;align-items:center;margin:4px 0 8px}.l2h .ph{width:52px;height:52px;flex:none}.l2h b{display:block;font-size:16px}.l2h small{color:var(--mut)}.vrow{display:flex;gap:6px;align-items:center;margin-top:6px}.vrow .f{min-width:0}.vrow .f.n{width:84px;flex:none}.vrow .x{flex:none;width:36px;height:36px}.vhead{font-size:11.5px;color:var(--mut);margin:0 0 -2px}.vhead span{flex:1}.vhead .n{flex:none;width:84px}.vhead .xx{flex:none;width:36px}
+body:has(.sheet.on) .tabs,body:has(.crop) .tabs,body:has(.sheet.on) .add{display:none}
 .vfile{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);padding:8px 0 2px;margin-top:6px}.vfile b{display:block;font-size:13.5px;font-weight:600}.vfile small{display:block;color:var(--mut);font-size:11.5px}
 @keyframes pop{50%{transform:scale(1.3)}}@keyframes strike{to{width:100%}}@keyframes leave{to{opacity:0;transform:translateX(28px)}}.tk.dn b{text-decoration:line-through;color:var(--mut)}
 .tk small{display:block;font-size:12px;color:var(--mut)}.tk small.late{color:var(--acc2)}
@@ -128,13 +130,13 @@ input.f,select.f{height:48px;min-height:48px;box-sizing:border-box}input.f[type=
 .item small{display:block;color:var(--mut);font-size:13px}
 .item .pr{color:var(--ink);font-size:13px;margin-top:2px}
 .empty{color:var(--mut);text-align:center;padding:40px 0}
-.add{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));height:50px;padding:0 26px;border-radius:25px;border:0;background:var(--acc);color:#fff;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.add{position:fixed;top:calc(14px + env(safe-area-inset-top));right:max(16px,calc(50vw - 304px));z-index:15;width:46px;height:46px;border-radius:50%;border:0;background:var(--ink);color:#000;font-size:0;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.45)}.add::before{content:'';width:20px;height:20px;background:currentColor;-webkit-mask:linear-gradient(#000 0 0) center/2px 100% no-repeat,linear-gradient(#000 0 0) center/100% 2px no-repeat;mask:linear-gradient(#000 0 0) center/2px 100% no-repeat,linear-gradient(#000 0 0) center/100% 2px no-repeat}
 .note{font-size:12px;color:var(--mut);margin-top:14px}
 </style>
 <div class="wrap">
 <header>
 <div class="brand"><img src="logo.png" alt="TOYMA-TOY" style="height:18px;width:auto;display:block;margin-bottom:3px">кабинет организатора</div>
-<nav class="tabs" role="tablist" aria-label="Разделы"><button id="tabW" role="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.8l2 2.2h7.2a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg><span>Проекты</span></button><button id="tabT" role="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V10"/><path d="M8.5 9h4M8.5 12.5h5M8.5 16h3"/><path d="m16.5 3.8 2.7 2.7-5.4 5.4-3 .3.3-3z"/></svg><span>Задачи</span></button><button id="tabV" role="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20.5c.7-3.6 3.6-5.8 7.2-5.8s6.5 2.2 7.2 5.8"/></svg><span>Профиль</span></button></nav>
+<nav class="tabs" role="tablist" aria-label="Разделы"><button id="tabW" role="tab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Проекты</span></button><button id="tabT" role="tab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5M9 12.5h6M9 16h6"/></svg><span>Задачи</span></button><button id="tabV" role="tab"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20.5c.7-3.6 3.6-5.8 7.2-5.8s6.5 2.2 7.2 5.8"/></svg><span>Профиль</span></button></nav>
 </header>
 <section id="viewW">
 <h1>Проекты</h1>
@@ -258,7 +260,8 @@ const save=()=>queue('vendor',()=>S.items);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const fmtPhone=v=>{let d=String(v||'').replace(/\D/g,'');if(!d)return '';if(d.length<=9&&!d.startsWith('998'))d='998'+d;if(!d.startsWith('998'))d='998'+d;d=d.slice(0,12);const p=[d.slice(0,3),d.slice(3,5),d.slice(5,8),d.slice(8,10),d.slice(10,12)].filter(Boolean);return '+'+p.join(' ')};
-const ptxt=v=>v.price?fmtN(v.price)+' $'+(USUF[v.unit]||''):'';
+const hallsOf=v=>(v&&v.halls||[]).filter(h=>h.name);const venPrice=v=>{const hs=hallsOf(v).filter(h=>h.price);return hs.length?Math.min(...hs.map(h=>h.price)):0};
+const ptxt=v=>v&&v.cat==='Площадки'&&hallsOf(v).length?(venPrice(v)?'от '+fmtN(venPrice(v))+' $ за гостя':''):v.price?fmtN(v.price)+' $'+(USUF[v.unit]||''):'';
 const fmtN=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'\u00A0');
 const ini=n=>esc((n||'?').trim().slice(0,1).toUpperCase());
 const bg=p=>p?` style="background-image:url('${p}')"`:'';
@@ -292,6 +295,7 @@ function detail(id){
   <div class="row"><span>Instagram</span>${ig?`<a href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">@${esc(ig)}</a>`:'—'}</div>
   <div class="row"><span>Телефон</span>${v.phone?`<a href="tel:${esc(v.phone.replace(/\s/g,''))}">${esc(v.phone)}</a>`:'—'}</div>
   <div class="row"><span>Цена</span>${esc(ptxt(v))||'—'}</div>
+   ${v.cat==='Площадки'?`<div class="row"><span>Залы</span>${hallsOf(v).map(h=>`<div>${esc(h.name)}: ${h.price?fmtN(h.price)+' $ за гостя':'цена не указана'}${h.cap?', до '+h.cap:''}</div>`).join('')||'—'}</div><div class="row"><span>Аренда и техника</span>${(v.extras||[]).filter(x=>x.name).map(x=>`<div>${esc(x.name)}: ${fmtN(x.price||0)} $</div>`).join('')||'—'}</div>`:''}
   <div class="row"><span>Заметки</span>${esc(v.notes)||'—'}</div>
   <div class="row"><span>Пол</span>${v.sex==='f'?'Женщина':'Мужчина'}</div>
   <div class="row"><span>Бот</span>${v.joined?'<span style="color:#5fd184">подключён</span>':'не подключён: свадьбы увидит, когда войдёт в бота по номеру'}</div>
@@ -305,6 +309,10 @@ function confirmDel(id){
   <div class="acts"><button class="btn" data-a="back" data-id="${esc(id)}">Отмена</button><button class="btn pri" data-a="delok" data-id="${esc(id)}">Удалить</button></div>`);
 }
 let photo='';
+let VEN={halls:[],extras:[]};
+const venRows=()=>{const hr=$('hallRows'),xr=$('xRows');if(!hr)return;
+ hr.innerHTML=VEN.halls.map((h,i)=>`<div class="vrow"><input class="f" data-vh="${i}" data-k="name" placeholder="Название зала" value="${esc(h.name||'')}"><input class="f n" data-vh="${i}" data-k="price" inputmode="numeric" placeholder="$ за гостя" value="${h.price||''}"><input class="f n" data-vh="${i}" data-k="cap" inputmode="numeric" placeholder="до гостей" value="${h.cap||''}"><button type="button" class="x" data-a="hdel" data-i="${i}" aria-label="Убрать зал">×</button></div>`).join('')||'<p class="calc" style="margin:0">Залов пока нет</p>';
+ xr.innerHTML=VEN.extras.map((h,i)=>`<div class="vrow"><input class="f" data-vx="${i}" data-k="name" placeholder="Например: аренда зала, экран" value="${esc(h.name||'')}"><input class="f n" data-vx="${i}" data-k="price" inputmode="numeric" placeholder="$" value="${h.price||''}"><button type="button" class="x" data-a="xdel" data-i="${i}" aria-label="Убрать позицию">×</button></div>`).join('')||'<p class="calc" style="margin:0">Позиций пока нет</p>'};
 function form(id){
   const v=S.items.find(x=>x.id===id)||{id:'',cat:S.cat,name:'',price:0,unit:'fixed',notes:'',ig:'',phone:'',photo:''};
   photo=v.photo;
@@ -316,7 +324,9 @@ function form(id){
    <label for="f_ig">Instagram</label><input id="f_ig" class="f" value="${esc(v.ig)}" placeholder="ник без @" autocomplete="off">
    <label for="f_phone">Телефон</label><input id="f_phone" class="f" type="tel" value="${esc(fmtPhone(v.phone)||'+998 ')}" placeholder="+998" autocomplete="off">
    <p class="calc" id="xnote"${isX(v.cat)?'':' hidden'}>Цена у этой категории считается индивидуально. Сумму и примечание пишете в смете свадьбы.</p>
-   <div id="pbox"${isX(v.cat)?' hidden':''}><label for="f_price">Цена, $</label><input id="f_price" class="f" inputmode="numeric" value="${v.price?fmtN(v.price):''}" autocomplete="off">
+   <div id="venBox"${v.cat==='Площадки'?'':' hidden'}><label>Залы</label><div class="vrow vhead"><span>Название</span><span class="n">$ за гостя</span><span class="n">до гостей</span><span class="xx"></span></div><div id="hallRows"></div><button type="button" class="btn" data-a="hadd" style="margin-top:6px">+ Зал</button>
+    <label style="margin-top:14px">Аренда и техника</label><p class="calc" style="margin-top:0">Добавляются в смету сами, когда выбираете эту площадку</p><div class="vrow vhead"><span>Позиция</span><span class="n">$</span><span class="xx"></span></div><div id="xRows"></div><button type="button" class="btn" data-a="xadd" style="margin-top:6px">+ Позиция</button></div>
+   <div id="pbox"${isX(v.cat)||v.cat==='Площадки'?' hidden':''}><label for="f_price">Цена, $</label><input id="f_price" class="f" inputmode="numeric" value="${v.price?fmtN(v.price):''}" autocomplete="off">
    <label for="u_unit">Как считается цена</label><select id="u_unit" class="f">${Object.entries(UNITS).map(([k,t])=>`<option value="${k}"${unitOf(v.unit)===k?' selected':''}>${t}</option>`).join('')}</select></div>
    <label>Пол</label><div class="seg"><label><input type="radio" name="sx" id="sxm"${v.sex!=='f'?' checked':''}><span>Мужчина</span></label><label><input type="radio" name="sx" id="sxf"${v.sex==='f'?' checked':''}><span>Женщина</span></label></div>
    <p class="calc">Нужно для утреннего сообщения: «Дорогой» или «Дорогая».</p>
@@ -324,6 +334,7 @@ function form(id){
    <div class="err" id="err"></div>
    <div class="acts"><button type="button" class="btn" data-a="close">Отмена</button><button class="btn pri" type="submit">Сохранить</button></div>
   </form>`);
+ VEN={halls:JSON.parse(JSON.stringify(v.halls||[])),extras:JSON.parse(JSON.stringify(v.extras||[]))};venRows();
 }
 const upFile=f=>new Promise((res,rej)=>{if(f.size>15*1024*1024)return rej(new Error('больше 15 МБ'));const r=new FileReader();r.onload=async()=>{try{res(await upData(r.result,f.name))}catch(e){rej(e)}};r.readAsDataURL(f)});
 function shrink(file){ // выбрать кадр и сжать
@@ -478,6 +489,48 @@ function wform(id){wcover=null;
    <div class="err" id="err"></div>
    <div class="acts"><button type="button" class="btn" data-a="${w.id?'wopen':'close'}" data-w="${esc(w.id)}">Отмена</button><button class="btn pri" type="submit">Сохранить</button></div></form>`);
 }
+const PCATS=()=>[...CATS,'Дополнительно'];
+function pick(wid){
+  open(`<div class="bar"><button class="x" data-a="wopen" data-w="${esc(wid)}" aria-label="Назад">‹</button><h2 style="flex:1;margin-left:10px">Добавить в смету</h2></div>
+  <div class="plist">${PCATS().map(c=>{const n=S.items.filter(v=>c==='Дополнительно'?isX(v.cat):v.cat===c).length;return `<button class="prow" data-a="pkc" data-w="${esc(wid)}" data-c="${esc(c)}"><span>${esc(c)}</span><small>${n||''}</small><i>›</i></button>`}).join('')}
+  <button class="prow" data-a="pkown" data-w="${esc(wid)}"><span>Другое, не из базы</span><small></small><i>›</i></button></div>`);
+}
+function pickCat(wid,cat){
+  const vs=S.items.filter(v=>cat==='Дополнительно'?isX(v.cat):v.cat===cat).sort((a,b)=>a.name.localeCompare(b.name));
+  open(`<div class="bar"><button class="x" data-a="pk0" data-w="${esc(wid)}" aria-label="Назад">‹</button><h2 style="flex:1;margin-left:10px">${esc(cat)}</h2></div>
+  <div class="list">${vs.map(v=>`<button class="item" data-a="pkv" data-w="${esc(wid)}" data-v="${esc(v.id)}"><div class="ph"${bg(v.photo)}>${v.photo?'':ini(v.name)}</div><div><b>${esc(v.name)}</b>${isX(v.cat)?'<div class="pr" style="color:var(--mut)">цена индивидуально</div>':ptxt(v)?`<div class="pr">${esc(ptxt(v))}</div>`:'<div class="pr" style="color:var(--mut)">цена не указана</div>'}${v.cat==='Площадки'&&hallsOf(v).length?`<small>${hallsOf(v).length} ${hallsOf(v).length===1?'зал':hallsOf(v).length<5?'зала':'залов'}</small>`:''}</div></button>`).join('')||'<div class="empty">В этом разделе пока никого. Добавьте в Профиль → База подрядчиков</div>'}</div>`);
+}
+function pickHall(wid,vid){
+  const v=S.items.find(x=>x.id===vid);const hs=hallsOf(v);
+  if(!hs.length){lform2(wid,{vid});return}
+  open(`<div class="bar"><button class="x" data-a="pkc" data-w="${esc(wid)}" data-c="Площадки" aria-label="Назад">‹</button><h2 style="flex:1;margin-left:10px">${esc(v.name)}</h2></div>
+  <p class="calc" style="margin-top:0">Выберите зал</p>
+  <div class="plist">${hs.map(h=>`<button class="prow" data-a="pkh" data-w="${esc(wid)}" data-v="${esc(vid)}" data-h="${esc(h.id)}"><span>${esc(h.name)}<small style="display:block">${h.price?fmtN(h.price)+' $ за гостя':'цена не указана'}${h.cap?' · до '+h.cap+' гостей':''}</small></span><small></small><i>›</i></button>`).join('')}</div>`);
+}
+function lform2(wid,o){
+  const w=S.weddings.find(x=>x.id===wid);
+  const l=o.lid?w.lines.find(x=>x.id===o.lid):null;
+  const v=S.items.find(x=>x.id===(l?l.vid:o.vid));
+  const hall=!l&&v&&o.hid?hallsOf(v).find(h=>h.id===o.hid):null;
+  const xx=l?(l.mode==='fixed'&&isX(l.cat)):isX(v.cat);
+  const name=l?l.name:(hall?v.name+' · '+hall.name:v.name);
+  const unit=l?(l.mode||'fixed'):(xx?'fixed':hall?'person':unitOf(v.unit));
+  const price=l?l.price:(hall?hall.price:(xx?0:v.price||0));
+  const qty=l?(l.qty||''):(unit==='person'?(guestsOf(w)||''):unit==='item'?1:'');
+  open(`<div class="bar"><button class="x" data-a="${l?'wopen':(hall?'pkv':'pkc')}" data-w="${esc(wid)}" data-v="${esc(v?v.id:'')}" data-c="${esc(v?(isX(v.cat)?'Дополнительно':v.cat):'')}" aria-label="Назад">‹</button><h2 style="flex:1;margin-left:10px">${l?'В смете':'Добавить'}</h2></div>
+  <form id="lf2" data-w="${esc(wid)}" data-l="${esc(l?l.id:'')}" data-v="${esc(v?v.id:'')}" data-h="${esc(hall?hall.id:'')}" data-u="${unit}" data-p="${price}" data-n="${esc(name)}">
+   <div class="l2h"><div class="ph"${bg(v&&v.photo)}>${v&&v.photo?'':ini(name)}</div><div><b>${esc(name)}</b><small>${xx?'Цена индивидуально':price?fmtN(price)+' $'+(USUF[unit]||''):'Цена не указана'}</small></div></div>
+   ${xx?`<label for="l2_sum">Сумма, $</label><input id="l2_sum" class="f" inputmode="numeric" value="${l&&l.price?fmt(l.price):''}"><label for="l2_note">Примечание</label><textarea id="l2_note" class="f" placeholder="Что входит: 12 столов на 120 человек, арка">${esc(l&&l.note||'')}</textarea>`:''}
+   ${!xx&&unit!=='fixed'?`<label for="l2_qty">${QLBL[unit]||'Количество'}</label><input id="l2_qty" class="f" inputmode="numeric" value="${qty}">`:''}
+   ${!xx&&!price?`<label for="l2_price">Цена, $</label><input id="l2_price" class="f" inputmode="numeric" value="">`:''}
+   <label for="l2_paid">Предоплата, $</label><input id="l2_paid" class="f" inputmode="numeric" value="${l&&l.prepaid?fmt(l.prepaid):''}">
+   <label>Статус</label><div class="seg"><label><input type="radio" name="st2" id="s2_wait"${!l||l.status!=='ok'?' checked':''}><span>Предбронь</span></label><label><input type="radio" name="st2" id="s2_ok"${l&&l.status==='ok'?' checked':''}><span>Договорились</span></label></div>
+   ${!l&&v&&v.cat==='Площадки'&&(v.extras||[]).filter(x=>x.name).length?`<p class="calc">Добавятся сами: ${(v.extras||[]).filter(x=>x.name).map(x=>esc(x.name)+' '+fmtN(x.price||0)+' $').join(', ')}</p>`:''}
+   <p class="calc" id="l2_calc"></p><div class="err" id="err"></div>
+   <div class="acts">${l?`<button type="button" class="btn del" data-a="ldel" data-w="${esc(wid)}" data-l="${esc(l.id)}">Убрать</button>`:''}<button class="btn pri" type="submit">${l?'Сохранить':'Добавить в смету'}</button></div></form>`);
+  l2calc();
+}
+function l2calc(){const f=$('lf2');if(!f)return;const u=f.dataset.u;let p=+f.dataset.p||num(($('l2_price')||{}).value||'');if($('l2_sum'))p=num($('l2_sum').value);const q=$('l2_qty')?num($('l2_qty').value):1;const t=u==='fixed'?p:p*q;$('l2_calc').textContent=t?`Итого: ${fmt(t)} $`+(u!=='fixed'&&q?` (${fmt(p)} $ × ${q})`:''):''}
 function lform(wid,lid){
   const w=S.weddings.find(x=>x.id===wid);const l=w.lines.find(x=>x.id===lid)||{id:'',vid:'',name:'',cat:'',mode:'fixed',price:0,prepaid:'',status:'wait'};
   const opts=S.items.map(v=>`<option value="${esc(v.id)}"${v.id===l.vid?' selected':''}>${esc(v.cat)}: ${esc(v.name)}</option>`).join('');
@@ -614,7 +667,9 @@ $('sheet').addEventListener('click',e=>{
   const wid=b.dataset.w,lid=b.dataset.l,W=S.weddings.find(x=>x.id===wid);
   if(a==='lf'){S.lf=b.dataset.k;const sc=$('panel').scrollTop;wdetail(wid);$('panel').scrollTop=sc;return}
   if(a==='wopen'){if(wid)wdetail(wid);else close()}
-  else if(a==='wedit')wform(wid);else if(a==='lineadd')lform(wid,'');else if(a==='line')lform(wid,lid);else if(a==='preview')preview(wid);
+  else if(a==='wedit')wform(wid);else if(a==='lineadd')pick(wid);else if(a==='line'){const L=(S.weddings.find(x=>x.id===wid)||{lines:[]}).lines.find(x=>x.id===lid);if(L&&L.vid&&S.items.some(x=>x.id===L.vid))lform2(wid,{lid});else lform(wid,lid)}
+  else if(a==='pk0')pick(b.dataset.w);else if(a==='pkc')pickCat(b.dataset.w,b.dataset.c);else if(a==='pkown')lform(b.dataset.w,'');else if(a==='pkv'){const V=S.items.find(x=>x.id===b.dataset.v);if(V&&V.cat==='Площадки')pickHall(b.dataset.w,V.id);else lform2(b.dataset.w,{vid:b.dataset.v})}else if(a==='pkh')lform2(b.dataset.w,{vid:b.dataset.v,hid:b.dataset.h});
+  else if(a==='hadd'){VEN.halls.push({name:'',price:'',cap:''});venRows();return}else if(a==='xadd'){VEN.extras.push({name:'',price:''});venRows();return}else if(a==='hdel'){VEN.halls.splice(+b.dataset.i,1);venRows();return}else if(a==='xdel'){VEN.extras.splice(+b.dataset.i,1);venRows();return}else if(a==='preview')preview(wid);
   const T_=W&&(W.tasks||[]).find(x=>x.id===b.dataset.t);
   if(a==='tdone'){const redo=()=>{render();const sc=$('panel').scrollTop;wdetail(wid);$('panel').scrollTop=sc};if(T_.done){T_.done=false;T_.doneBy='';redo()}else{T_.done=true;T_.doneBy='мы';animDone(b,redo)}return}
   if(a==='task'){tform(wid,b.dataset.t);return}
@@ -633,10 +688,10 @@ $('sheet').addEventListener('click',e=>{
   else if(a==='wdel')open(`<div class="bar"><h2>Удалить свадьбу?</h2><button class="x" data-a="wopen" data-w="${esc(wid)}" aria-label="Закрыть">×</button></div><p>${esc(W.names)} и вся смета пропадут.</p><div class="acts"><button class="btn" data-a="wopen" data-w="${esc(wid)}">Отмена</button><button class="btn pri" data-a="wdelok" data-w="${esc(wid)}">Удалить</button></div>`);
   else if(a==='wdelok'){S.weddings=S.weddings.filter(x=>x.id!==wid);close();render()}
 });
-$('sheet').addEventListener('input',e=>{const t=e.target;if(t.type==='tel'){const f=fmtPhone(t.value)||'+998 ';if(t.value!==f){t.value=f;t.setSelectionRange(f.length,f.length)}}if($('lf'))lcalc()});
+$('sheet').addEventListener('input',e=>{const t=e.target;if(t.dataset&&(t.dataset.vh||t.dataset.vx)){const arr=t.dataset.vh!=null&&t.dataset.vh!==undefined&&t.dataset.vh!==''?VEN.halls:VEN.extras;const i=+(t.dataset.vh??t.dataset.vx);arr[i][t.dataset.k]=t.value;return}if($('lf2'))l2calc();if(t.type==='tel'){const f=fmtPhone(t.value)||'+998 ';if(t.value!==f){t.value=f;t.setSelectionRange(f.length,f.length)}}if($('lf'))lcalc()});
 $('sheet').addEventListener('focusin',e=>{const t=e.target;if(t.type==='tel'&&!t.value)t.value='+998 '});
 $('sheet').addEventListener('change',async e=>{
-  if(e.target.id==='f_cat'){const x=isX(e.target.value);$('pbox').hidden=x;$('xnote').hidden=!x;return}
+  if(e.target.id==='f_cat'){const x=isX(e.target.value),vn=e.target.value==='Площадки';$('pbox').hidden=x||vn;$('xnote').hidden=!x;$('venBox').hidden=!vn;return}
   if(e.target.dataset&&e.target.dataset.up){const f=e.target.files[0];if(!f)return;const W=S.weddings.find(x=>x.id===e.target.dataset.w);const T=W.tasks.find(x=>x.id===e.target.dataset.up);let url='';try{url=await upFile(f)}catch(er){toast('Файл не загрузился: '+er.message);return}T.file=f.name;T.fileUrl=url;T.done=true;T.doneBy='пара';if(S.mode==='couple')call('task',{wid:W.id,tid:T.id,file:f.name,fileUrl:url}).catch(er=>toast('Не сохранилось: '+er.message));animDone(e.target,()=>{render();preview(W.id)});return}
   if(e.target.dataset&&e.target.dataset.vf&&e.target.files[0]){const W=S.weddings.find(x=>x.id===e.target.dataset.vf);const F=e.target.files[0];try{W.vfileUrl=await upFile(F)}catch(er){toast('Файл не загрузился: '+er.message);return}W.vfile=F.name;render();const sc=$('panel').scrollTop;wdetail(W.id);$('panel').scrollTop=sc;return}
   if(e.target.id==='d_photo'&&e.target.files[0]){const v=S.items.find(x=>x.id===e.target.dataset.id);const ph=await shrink(e.target.files[0]);e.target.value='';if(!ph)return;v.photo=ph;render();detail(v.id);return}
@@ -663,6 +718,13 @@ $('sheet').addEventListener('submit',e=>{
     const d={names,managers:ms,date:$('w_date').value,phoneG:$('w_pg').value.replace(/\D/g,'').length>3?$('w_pg').value.trim():'',phoneB:$('w_pb').value.replace(/\D/g,'').length>3?$('w_pb').value.trim():''};
     let id=f.dataset.w;if(id)Object.assign(S.weddings.find(x=>x.id===id),d);else{id='w'+Date.now();S.weddings.unshift({id,lines:[],tasks:[],timing:[],...d})}
     render();wdetail(id);return}
+  if(f.id==='lf2'){const W=S.weddings.find(x=>x.id===f.dataset.w);const u=f.dataset.u;const V=S.items.find(x=>x.id===f.dataset.v);
+    let price=+f.dataset.p||num(($('l2_price')||{}).value||'');if($('l2_sum'))price=num($('l2_sum').value);
+    const d={qty:$('l2_qty')?num($('l2_qty').value):(u==='item'?1:0),price,prepaid:num($('l2_paid').value),status:$('s2_ok').checked?'ok':'wait'};if($('l2_note'))d.note=$('l2_note').value.trim();
+    if(f.dataset.l){Object.assign(W.lines.find(x=>x.id===f.dataset.l),d)}
+    else{W.lines.push({id:'l'+Date.now(),vid:f.dataset.v,hall:f.dataset.h,name:f.dataset.n,cat:V?V.cat:'Другое',mode:u,cur:'$',note:'',...d});
+      if(V&&V.cat==='Площадки')(V.extras||[]).filter(x=>x.name).forEach((x,i)=>{const key=V.id+':'+x.id;if(!W.lines.some(l=>l.extraOf===key))W.lines.push({id:'l'+Date.now()+'x'+i,vid:V.id,extraOf:key,name:V.name+': '+x.name,cat:'Площадки',mode:'item',qty:1,price:x.price||0,cur:'$',prepaid:0,status:d.status,note:''})})}
+    render();wdetail(W.id);return}
   if(f.id==='lf'){const name=$('l_name').value.trim();if(!name){$('err').textContent='Выберите из базы или впишите название';return}
     const W=S.weddings.find(x=>x.id===f.dataset.w);const v=S.items.find(x=>x.id===$('l_vid').value);const p=lprice();
     const d={vid:$('l_vid').value,name,cat:v?v.cat:'Другое',mode:p.mode,qty:num($('l_qty').value),price:p.price,cur:'$',prepaid:num($('l_paid').value),status:$('s_ok').checked?'ok':'wait',note:$('noteBox').hidden?'':$('l_note').value.trim()};
@@ -670,6 +732,7 @@ $('sheet').addEventListener('submit',e=>{
     render();wdetail(W.id);return}
   const name=$('f_name').value.trim();if(!name){$('err').textContent='Впишите имя';return}
   const d={cat:$('f_cat').value,name,photo,ig:$('f_ig').value.trim().replace(/^@/,''),phone:$('f_phone').value.replace(/\D/g,'').length>3?$('f_phone').value.trim():'',price:isX($('f_cat').value)?0:num($('f_price').value),unit:$('u_unit').value,notes:$('f_notes').value.trim(),sex:$('sxf').checked?'f':'m'};
+  if(d.cat==='Площадки'){d.halls=VEN.halls.filter(h=>(h.name||'').trim()).map(h=>({id:h.id||('h'+Math.random().toString(36).slice(2,8)),name:h.name.trim(),price:num(h.price),cap:num(h.cap)}));d.extras=VEN.extras.filter(h=>(h.name||'').trim()).map(h=>({id:h.id||('x'+Math.random().toString(36).slice(2,8)),name:h.name.trim(),price:num(h.price)}));d.unit='person';if(d.halls.length)d.price=Math.min(...d.halls.filter(h=>h.price).map(h=>h.price).concat([d.price||Infinity]).filter(isFinite))||0}
   if(f.dataset.id){Object.assign(S.items.find(x=>x.id===f.dataset.id),d)}else S.items.unshift({id:'n'+Date.now(),...d});
   S.cat=d.cat;close();render();
 });
