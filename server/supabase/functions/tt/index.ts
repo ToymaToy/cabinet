@@ -126,7 +126,7 @@ async function verifyInit(initData: string) {
 }
 
 const PUBLIC_V = (v: any) => ({ id: v.id, cat: v.cat, name: v.name, photo: v.photo || "", ig: v.ig || "", about: v.about || "" });
-const teamPublic = (t: any) => ({ name: t.name, last: t.last || "", phone: t.phone || "", photo: t.photo || "", role: t.role });
+const teamPublic = (t: any) => ({ name: t.name, last: t.last || "", phone: t.phone || "", photo: t.photo || "", role: t.role, tg: t.tg || "" });
 
 async function stateFor(r: Awaited<ReturnType<typeof rolesFor>>, as = "") {
   if (r.team && !(as === "couple" && r.couple.length) && !(as === "vendor" && r.vendor)) {

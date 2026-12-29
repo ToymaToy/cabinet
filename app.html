@@ -464,6 +464,7 @@ function cform(i){const m=S.team[i]||{first:'',last:'',phone:'',photo:''};cphoto
   <div class="two"><div><label for="c_first">Имя</label><input id="c_first" class="f" value="${esc(m.first||m.name||'')}" autocomplete="off"></div>
   <div><label for="c_last">Фамилия</label><input id="c_last" class="f" value="${esc(m.last||'')}" autocomplete="off"></div></div>
   <label for="c_phone">Телефон</label><input id="c_phone" class="f" type="tel" value="${esc(fmtPhone(m.phone||'')||'+998 ')}" placeholder="+998" autocomplete="off">
+  <label for="c_tg">Ник в Telegram</label><input id="c_tg" class="f" value="${esc(m.tg?'@'+m.tg:'')}" placeholder="@miryusuf" autocomplete="off"><p class="calc">По нему пара и подрядчики пишут вам в Telegram. Ваш ник подставится сам, когда вы откроете кабинет.</p>
   <p class="calc">Фото и номер видят пары, свадьбы которых ведёт этот человек.</p>
   <div class="err" id="err"></div><div class="acts">${i>0?`<button type="button" class="btn del" data-a="cdel" data-i="${i}">Убрать</button>`:''}<button class="btn pri" type="submit">Сохранить</button></div></form>`)}
 function hlist(){const hs=S.weddings.filter(isPast).sort((a,b)=>a.date<b.date?1:-1);
@@ -767,7 +768,7 @@ $('sheet').addEventListener('change',async e=>{
 });
 $('sheet').addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;
-  if(f.id==='cf'){const first=$('c_first').value.trim(),last=$('c_last').value.trim();if(!first){$('err').textContent='Впишите имя';return}const i=+f.dataset.i;const name=(first+' '+last).trim();const d={name,first,last,phone:$('c_phone').value.replace(/\D/g,'').length>3?$('c_phone').value.trim():'',photo:cphoto||'',photoAuto:false};
+  if(f.id==='cf'){const first=$('c_first').value.trim(),last=$('c_last').value.trim();if(!first){$('err').textContent='Впишите имя';return}const i=+f.dataset.i;const name=(first+' '+last).trim();const d={name,first,last,phone:$('c_phone').value.replace(/\D/g,'').length>3?$('c_phone').value.trim():'',photo:cphoto||'',photoAuto:false,tg:($('c_tg').value||'').trim().replace(/^https?:\/\/t\.me\//,'').replace(/^@/,'')};
     if(i>=0){const old=S.team[i].name;S.team[i]=d;if(old!==name)S.weddings.forEach(w=>{if(w.managers)w.managers=w.managers.map(x=>x===old?name:x)})}else S.team.push(d);close();render();return}
   if(f.id==='gf'){const title=$('g_title').value.trim(),date=$('g_date').value;if(!title||!date){$('err').textContent='Укажите встречу и дату';return}
     const W=S.weddings.find(x=>x.id===f.dataset.w);W.meetings=W.meetings||[];const d={title,date,time:$('g_time').value,place:$('g_place').value.trim(),with:$('g_with')?$('g_with').value:'pair'};
@@ -889,6 +890,12 @@ body.cp .crop{z-index:100}
 #cp .btns{display:flex;gap:8px;flex:none;align-items:center}#cp .call{padding:0;margin:0;font:inherit;line-height:0}
 #cp .call{width:40px;height:40px;border-radius:50%;background:var(--dark);color:#fff;display:grid;place-items:center;flex:none;border:0;cursor:pointer;text-decoration:none}
 #cp .call.tg{background:rgba(255,255,255,.75);color:var(--dark)}
+#cp .cpcall{position:fixed;inset:0;z-index:30;background:rgba(20,35,30,0);display:flex;align-items:flex-end;justify-content:center;transition:background .3s}
+#cp .cpcall.on{background:rgba(20,35,30,.45)}
+#cp .cpbox{width:100%;max-width:520px;background:linear-gradient(180deg,#f3f6f4,#e2eae7);border-radius:28px 28px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0px));text-align:center;transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#cp .cpcall.on .cpbox{transform:none}
+#cp .cpbox b{font-size:16px}#cp .cpnum{font-size:26px;font-weight:700;margin:6px 0 8px;letter-spacing:.01em}
+#cp .cpbox .btn2{text-decoration:none}#cp .btn2.lt{background:rgba(255,255,255,.75);color:var(--ink);margin-top:8px}
 #cp .ver{text-align:center;color:var(--mut);font-size:12px;margin-top:16px}
 #cp .nav{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:4;max-width:520px;margin:0 auto;display:flex;gap:4px;padding:6px;border-radius:34px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.85);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 14px 30px rgba(20,40,35,.2)}
 #cp .nav button{flex:1;min-width:0;height:58px;border:0;border-radius:28px;background:none;color:#4d605a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 11px Manrope,sans-serif;cursor:pointer}
@@ -950,12 +957,17 @@ function cpView(){
   if(t==='acc'){const nm=cp_firstOf(w.names,CP.side);const ph=CP.side==='b'?w.phoneB:w.phoneG;
     const tgI='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4 3 11l6 2.5L11.5 20l3.5-4.5L19.5 19z"/><path d="m9 13.5 6.5-5"/></svg>';
     const phI='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
-    const team=mgrs(w).map(n=>{const m=member(n);const dg=(m.phone||'').replace(/\D/g,'');return `<div class="team">${cp_avBox(n,m.photo)}<div class="tt"><b>${esc(n)}</b><small>${m.role==='owner'?'Организатор':'Менеджер'}</small></div><span class="btns">${dg?`<button class="call tg" data-cptg="${dg}" aria-label="Написать в Telegram">${tgI}</button><a class="call" href="tel:+${dg}" aria-label="Позвонить">${phI}</a>`:''}</span></div>`}).join('');
+    const team=mgrs(w).map(n=>{const m=member(n);const dg=(m.phone||'').replace(/\D/g,'');return `<div class="team">${cp_avBox(n,m.photo)}<div class="tt"><b>${esc(n)}</b><small>${m.role==='owner'?'Организатор':'Менеджер'}</small></div><span class="btns">${dg?`<button class="call tg" data-cptg="${esc(m.tg||'')}" data-ph="${dg}" aria-label="Написать в Telegram">${tgI}</button><button class="call" data-cpcall="${dg}" data-nm="${esc(m.name||n||'')}" aria-label="Позвонить">${phI}</button>`:''}</span></div>`}).join('');
     return `<div class="acc"><div style="min-width:0"><div class="names">${esc(nm)}</div><div class="pills"><span class="pill">${CP.side==='b'?'Невеста':'Жених'}</span></div></div>${cp_avBox(nm,S.tgPhoto,'me')}</div>
     <div class="card" style="margin-top:16px"><div class="ctwo"><div><small>Свадьба</small><b>${esc(dstr(w.date).replace(/\s*г\.?$/,''))}</b></div><div><small>Телефон</small><b>${esc(fmtPhone(ph||"")||"—")}</b></div></div></div>
     <div class="h2">Ваша команда</div><div class="card">${team}</div><div class="ver">ToymaToy</div>`}
   return '';
 }
+function cpTg(un,ph){const u=un?'https://t.me/'+un:'https://t.me/+'+ph;try{TGA&&TGA.openTelegramLink?TGA.openTelegramLink(u):window.open(u)}catch(er){location.href=u}}
+function cpCall(dg,nm){const pretty=fmtPhone(dg);const ov=document.createElement('div');ov.className='cpcall';ov.innerHTML=`<div class="cpbox" role="dialog" aria-label="Позвонить"><b>${esc(nm)}</b><div class="cpnum">${esc(pretty)}</div><a class="btn2" href="tel:+${dg}">Позвонить</a><button class="btn2 lt" data-copy>Скопировать номер</button><button class="btn2 lt" data-close>Отмена</button></div>`;
+ document.getElementById('cp').appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));
+ ov.addEventListener('click',async e=>{if(e.target===ov||e.target.closest('[data-close]')){ov.classList.remove('on');setTimeout(()=>ov.remove(),300);return}
+  if(e.target.closest('[data-copy]')){try{await navigator.clipboard.writeText('+'+dg)}catch(er){}e.target.closest('[data-copy]').textContent='Скопировано ✓'}})}
 const CP_PARENT={done:'tasks',vendors:'wed',timing:'wed'};
 function cpRender(keep){const b=document.querySelector('#cp .body');const sc=b.scrollTop;document.querySelector('#cp .in').innerHTML=cpView();const p=CP_PARENT[CP.t]||CP.t;document.querySelectorAll('#cp .nav button').forEach(x=>x.classList.toggle('on',x.dataset.cpt===p));b.scrollTop=keep?sc:0}
 function cpFinish(row,then){row.classList.add('strike');const u=row.querySelector('.cup');if(u)u.textContent='✓';if(matchMedia('(prefers-reduced-motion:reduce)').matches)return then();setTimeout(()=>row.classList.add('gone'),700);setTimeout(then,1300)}
@@ -973,7 +985,8 @@ function coupleApp(w,side){
     const n=e.target.closest('[data-cpt]');if(n){CP.t=n.dataset.cpt;cpRender();return}
     const g=e.target.closest('[data-cpgo]');if(g){CP.t=g.dataset.cpgo;cpRender();return}
     const f=e.target.closest('[data-cptf]');if(f){CP.tf=f.dataset.cptf;cpRender(true);return}
-    const tg=e.target.closest('[data-cptg]');if(tg){const u='https://t.me/+'+tg.dataset.cptg;try{TGA&&TGA.openTelegramLink?TGA.openTelegramLink(u):window.open(u)}catch(er){location.href=u}return}
+    const tg=e.target.closest('[data-cptg]');if(tg){cpTg(tg.dataset.cptg,tg.dataset.ph);return}
+    const cl=e.target.closest('[data-cpcall]');if(cl){cpCall(cl.dataset.cpcall,cl.dataset.nm);return}
     const dn=e.target.closest('[data-cpdone]');if(dn){const T=(w.tasks||[]).find(x=>x.id===dn.dataset.cpdone);if(!T||T.done)return;T.done=true;T.doneBy='пара';call('task',{wid:w.id,tid:T.id}).catch(er=>toast('Не сохранилось: '+er.message));cpFinish(dn.closest('.task'),()=>cpRender(true));return}
   });
   root.addEventListener('change',async e=>{const id=e.target.dataset&&e.target.dataset.cpup;if(!id)return;const f=e.target.files[0];if(!f)return;const T=(w.tasks||[]).find(x=>x.id===id);let url='';try{url=await upFile(f)}catch(er){toast('Файл не загрузился: '+er.message);return}T.file=f.name;T.fileUrl=url;T.done=true;T.doneBy='пара';call('task',{wid:w.id,tid:T.id,file:f.name,fileUrl:url}).catch(er=>toast('Не сохранилось: '+er.message));cpFinish(e.target.closest('.task'),()=>cpRender(true))});
@@ -1045,7 +1058,7 @@ function vpView(){
   if(t==='acc'){const ph=me.photo||S.tgPhoto;
     const tgI='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4 3 11l6 2.5L11.5 20l3.5-4.5L19.5 19z"/><path d="m9 13.5 6.5-5"/></svg>';
     const phI='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
-    const team=S.team.slice().sort((a,b)=>(b.role==='owner')-(a.role==='owner')).map(m=>{const dg=(m.phone||'').replace(/\D/g,'');return `<div class="team">${cp_avBox(m.name,m.photo)}<div class="tt"><b>${esc(m.name)}</b><small>${m.role==='owner'?'Организатор':'Менеджер'}</small></div><span class="btns">${dg?`<button class="call tg" data-cptg="${dg}" aria-label="Написать в Telegram">${tgI}</button><a class="call" href="tel:+${dg}" aria-label="Позвонить">${phI}</a>`:''}</span></div>`}).join('');
+    const team=S.team.slice().sort((a,b)=>(b.role==='owner')-(a.role==='owner')).map(m=>{const dg=(m.phone||'').replace(/\D/g,'');return `<div class="team">${cp_avBox(m.name,m.photo)}<div class="tt"><b>${esc(m.name)}</b><small>${m.role==='owner'?'Организатор':'Менеджер'}</small></div><span class="btns">${dg?`<button class="call tg" data-cptg="${esc(m.tg||'')}" data-ph="${dg}" aria-label="Написать в Telegram">${tgI}</button><button class="call" data-cpcall="${dg}" data-nm="${esc(m.name||n||'')}" aria-label="Позвонить">${phI}</button>`:''}</span></div>`}).join('');
     return `<div class="acc"><div style="min-width:0"><div class="names">${esc(me.name)}</div><div class="pills"><span class="pill">${esc(role)}</span></div></div><div style="text-align:center;flex:none">${cp_avBox(me.name,ph,'me')}<label class="chg">Сменить фото<input type="file" accept="image/*" data-vpphoto></label></div></div>
     <div class="card" style="margin-top:16px"><div class="ctwo"><div><small>Свадеб с нами</small><b>${n}</b></div><div><small>Телефон</small><b>${esc(fmtPhone(me.phone||'')||'—')}</b></div></div></div>
     <div class="h2">Команда ToymaToy</div><div class="card">${team||'<div class="empty">Команда пока не указана</div>'}</div><div class="ver">ToymaToy</div>`}
@@ -1068,7 +1081,8 @@ function vendorApp(st){
     const g=e.target.closest('[data-vpgo]');if(g){VP.t=g.dataset.vpgo;vpRender();return}
     const wt=e.target.closest('[data-vpwt]');if(wt){VP.wt=wt.dataset.vpwt;vpRender(true);return}
     const w=e.target.closest('[data-vpw]');if(w){VP.wid=w.dataset.vpw;VP.t='wd';vpRender();return}
-    const tg=e.target.closest('[data-cptg]');if(tg){const u='https://t.me/+'+tg.dataset.cptg;try{TGA&&TGA.openTelegramLink?TGA.openTelegramLink(u):window.open(u)}catch(er){location.href=u}return}
+    const tg=e.target.closest('[data-cptg]');if(tg){cpTg(tg.dataset.cptg,tg.dataset.ph);return}
+    const cl=e.target.closest('[data-cpcall]');if(cl){cpCall(cl.dataset.cpcall,cl.dataset.nm);return}
     const ar=e.target.closest('[data-vparr]');if(ar){const W=VP.ws.find(x=>x.id===ar.dataset.w);const nw=new Date(),tt=String(nw.getHours()).padStart(2,'0')+':'+String(nw.getMinutes()).padStart(2,'0');W.arr=W.arr||{};W.arr[VP.me.id]=ar.dataset.vparr==='here'?{st:'here',t:tt}:{st:'late',m:+ar.dataset.m,t:tt};call('arrive',{wid:W.id,st:ar.dataset.vparr,m:ar.dataset.m}).catch(er=>toast('Не отправилось: '+er.message));vpRender(true);return}
     const dn=e.target.closest('[data-vpdone]');if(dn){const W=VP.ws.find(x=>x.id===dn.dataset.w);const T=(W.vtasks||[]).find(x=>x.id===dn.dataset.vpdone);if(!T||T.done)return;T.done=true;call('vtask',{wid:W.id,tid:T.id}).catch(er=>toast('Не сохранилось: '+er.message));cpFinish(dn.closest('.task'),()=>vpRender(true));return}
   });
@@ -1086,7 +1100,7 @@ const start=async()=>{
   S.mode=st.role;S.tgPhoto=(TGA.initDataUnsafe&&TGA.initDataUnsafe.user&&TGA.initDataUnsafe.user.photo_url)||'';
   if(AS&&st.role==='team'){shell(`<div class="empty" style="margin-top:30vh;text-align:center">Ваш номер пока не добавлен как ${AS==='couple'?'жених или невеста':'подрядчик'}.<br><br><a href="${location.pathname}${location.hash}" style="color:#fff">← Вернуться в мой кабинет</a></div>`);return}
   if(st.role==='team'){document.body.classList.add('org');try{TGA.setHeaderColor('#edf1ef');TGA.setBackgroundColor('#edf1ef')}catch(e){}
-    S.team=st.team.slice().sort((x,y)=>(y.name===(st.me&&st.me.name))-(x.name===(st.me&&st.me.name))||(y.role==='owner')-(x.role==='owner'));S.items=st.items;S.weddings=st.weddings;S.meName=st.me&&st.me.name;remember('vendor',S.items);remember('wedding',S.weddings);remember('team',S.team);READY=true;{const me=S.team.find(t=>t.name===S.meName);if(me&&S.tgPhoto&&(!me.photo||me.photoAuto)&&me.photo!==S.tgPhoto){me.photo=S.tgPhoto;me.photoAuto=true}}render();return}
+    S.team=st.team.slice().sort((x,y)=>(y.name===(st.me&&st.me.name))-(x.name===(st.me&&st.me.name))||(y.role==='owner')-(x.role==='owner'));S.items=st.items;S.weddings=st.weddings;S.meName=st.me&&st.me.name;remember('vendor',S.items);remember('wedding',S.weddings);remember('team',S.team);READY=true;{const me=S.team.find(t=>t.name===S.meName);if(me&&S.tgPhoto&&(!me.photo||me.photoAuto)&&me.photo!==S.tgPhoto){me.photo=S.tgPhoto;me.photoAuto=true}}{const un=TGA.initDataUnsafe&&TGA.initDataUnsafe.user&&TGA.initDataUnsafe.user.username;const me2=S.team[0];if(un&&me2&&!me2.tg){me2.tg=un}}render();return}
   if(st.role==='couple'){S.team=st.team.map(t=>Object.assign({first:t.name},t));S.items=st.items;S.weddings=[st.wedding];coupleApp(st.wedding,st.side);return}
   if(st.role==='vendor'){S.team=st.team.map(t=>Object.assign({first:t.name},t));S.items=[st.me];S.weddings=st.weddings;vendorApp(st);return}
   if(st.role==='nophone'){shell('<div class="empty" style="margin-top:30vh;text-align:center">Сначала поделитесь номером в чате с ботом, потом откройте кабинет снова.</div>');return}
