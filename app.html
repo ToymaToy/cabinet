@@ -230,7 +230,7 @@ h3{font-size:15px;margin:18px 0 8px;color:var(--mut);font-weight:600}
 <script>
 {
 const CATS = ['Площадки','Ведущие','Музыка','Фото и видео','Машины'];
-const UNITS={fixed:'Фиксированная',person:'За гостя',hour:'За час',item:'За позицию'};const USUF={person:' за гостя',hour:' за час',item:' за позицию'};const QLBL={person:'Гостей',hour:'Часов',item:'Количество'};const QSHORT={person:'гостей',hour:'ч',item:'шт'};
+const UNITS={person:'За гостя',hour:'За час',item:'За позицию'};const unitOf=u=>UNITS[u]?u:'item';const USUF={person:' за гостя',hour:' за час',item:' за позицию'};const QLBL={person:'Гостей',hour:'Часов',item:'Количество'};const QSHORT={person:'гостей',hour:'ч',item:'шт'};
 const EXTRA = ['Дополнительно'];const ALLC=[...CATS,...EXTRA];const isX=c=>c==='Дополнительно'||['Декор','Торт','Букет'].includes(c);
 const SEED = []; // база подрядчиков пустая, заполняем сами
 
@@ -316,7 +316,7 @@ function form(id){
    <label for="f_phone">Телефон</label><input id="f_phone" class="f" type="tel" value="${esc(fmtPhone(v.phone)||'+998 ')}" placeholder="+998" autocomplete="off">
    <p class="calc" id="xnote"${isX(v.cat)?'':' hidden'}>Цена у этой категории считается индивидуально. Сумму и примечание пишете в смете свадьбы.</p>
    <div id="pbox"${isX(v.cat)?' hidden':''}><label for="f_price">Цена, $</label><input id="f_price" class="f" inputmode="numeric" value="${v.price?fmtN(v.price):''}" autocomplete="off">
-   <label for="u_unit">Как считается цена</label><select id="u_unit" class="f">${Object.entries(UNITS).map(([k,t])=>`<option value="${k}"${(v.unit||'fixed')===k?' selected':''}>${t}</option>`).join('')}</select></div>
+   <label for="u_unit">Как считается цена</label><select id="u_unit" class="f">${Object.entries(UNITS).map(([k,t])=>`<option value="${k}"${unitOf(v.unit)===k?' selected':''}>${t}</option>`).join('')}</select></div>
    <label>Пол</label><div class="seg"><label><input type="radio" name="sx" id="sxm"${v.sex!=='f'?' checked':''}><span>Мужчина</span></label><label><input type="radio" name="sx" id="sxf"${v.sex==='f'?' checked':''}><span>Женщина</span></label></div>
    <p class="calc">Нужно для утреннего сообщения: «Дорогой» или «Дорогая».</p>
    <label for="f_notes">Заметки</label><textarea id="f_notes" class="f">${esc(v.notes)}</textarea>
@@ -486,7 +486,7 @@ function lform(wid,lid){
    <p class="calc" id="l_hint"></p>
    <label for="l_name">Название в смете</label><input id="l_name" class="f" value="${esc(l.name)}" autocomplete="off">
    <div id="ownBox"><label for="l_price">Цена, $</label><input id="l_price" class="f" inputmode="numeric" value="${l.price?fmt(l.price):''}">
-    <label for="l_mode" id="l_model">Как считается</label><select id="l_mode" class="f">${Object.entries(UNITS).map(([k,t])=>`<option value="${k}"${(l.mode||'fixed')===k?' selected':''}>${t}</option>`).join('')}</select></div>
+    <label for="l_mode" id="l_model">Как считается</label><select id="l_mode" class="f">${Object.entries(UNITS).map(([k,t])=>`<option value="${k}"${unitOf(l.mode)===k?' selected':''}>${t}</option>`).join('')}</select></div>
    <div id="noteBox"><label for="l_note">Примечание</label><textarea id="l_note" class="f" placeholder="Например: 12 столов на 120 человек, арка, президиум">${esc(l.note||'')}</textarea></div>
    <div id="qtyBox"><label for="l_qty" id="l_qtyl">Количество</label><input id="l_qty" class="f" inputmode="numeric" value="${l.qty||(l.id?'':(guestsOf(S.weddings.find(x=>x.id===wid)||{lines:[]})||''))}"></div>
    <label for="l_paid">Предоплата, $</label><input id="l_paid" class="f" inputmode="numeric" value="${l.prepaid?fmt(l.prepaid):''}">
@@ -497,12 +497,12 @@ function lform(wid,lid){
    <div class="acts">${l.id?`<button type="button" class="btn del" data-a="ldel" data-w="${esc(wid)}" data-l="${esc(l.id)}">Убрать</button>`:''}<button class="btn pri" type="submit">Сохранить</button></div></form>`);
   lcalc();
 }
-const lprice=()=>{const v=S.items.find(x=>x.id===$('l_vid').value);return v&&v.price&&!isX(v.cat)?{price:v.price,mode:v.unit}:{price:num($('l_price').value),mode:$('l_mode').value}};
+const lprice=()=>{const v=S.items.find(x=>x.id===$('l_vid').value);return v&&v.price&&!isX(v.cat)?{price:v.price,mode:unitOf(v.unit)}:{price:num($('l_price').value),mode:$('l_mode').value}};
 function lcalc(){
   if(!$('lf'))return;const v=S.items.find(x=>x.id===$('l_vid').value);
-  const xx=!!(v&&isX(v.cat));const fromBase=!!(v&&v.price)&&!xx;$('ownBox').hidden=fromBase;$('noteBox').hidden=!(xx||!v);if(xx){$('l_mode').value='fixed';$('l_mode').style.display='none';$('l_model').style.display='none';$('ownBox').querySelector('label').textContent='Сумма, $'}else{$('l_mode').style.display='';$('l_model').style.display='';$('ownBox').querySelector('label').textContent='Цена, $'}
+  const xx=!!(v&&isX(v.cat));const fromBase=!!(v&&v.price)&&!xx;$('ownBox').hidden=fromBase;$('noteBox').hidden=!(xx||!v);if(xx){if(![...$('l_mode').options].some(o=>o.value==='fixed'))$('l_mode').add(new Option('Сумма','fixed'));$('l_mode').value='fixed';$('l_mode').style.display='none';$('l_model').style.display='none';$('ownBox').querySelector('label').textContent='Сумма, $'}else{[...$('l_mode').options].forEach(o=>{if(o.value==='fixed')o.remove()});$('l_mode').style.display='';$('l_model').style.display='';$('ownBox').querySelector('label').textContent='Цена, $'}
   $('l_hint').textContent=xx?'Цена индивидуальная: впишите сумму и примечание, что в неё входит':fromBase?'Цена из базы: '+ptxt(v):v?'В базе нет цены в долларах. Впишите её в карточке подрядчика или здесь':'';
-  const p=lprice();const qn=p.mode&&p.mode!=='fixed';$('qtyBox').hidden=!qn;if(qn)$('l_qtyl').textContent=QLBL[p.mode]||'Количество';
+  const p=lprice();const qn=p.mode&&p.mode!=='fixed';if(p.mode==='item'&&!$('l_qty').value)$('l_qty').value='1';$('qtyBox').hidden=!qn;if(qn)$('l_qtyl').textContent=QLBL[p.mode]||'Количество';
   $('l_calc').textContent=p.price?'Итого: '+fmt(qn?p.price*num($('l_qty').value):p.price)+' $'+(qn?` (${fmt(p.price)} $ × ${num($('l_qty').value)})`:''):'';
 }
 function tform(wid,tid){
