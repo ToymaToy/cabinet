@@ -167,7 +167,11 @@ async function stateFor(r: Awaited<ReturnType<typeof rolesFor>>, as = "") {
         arr: w.arr && w.arr[vid] ? { [vid]: w.arr[vid] } : {},
       };
     });
-    return { role: "vendor", me: { ...PUBLIC_V(r.vendor.data), phone: r.vendor.data.phone || "", sex: r.vendor.data.sex || "m", joined: true }, weddings, team: teamAll.map(teamPublic) };
+    const pre = (ws ?? []).map((x) => x.data).filter((w) => !w.cancelled && !(w.lines || []).some((l: any) => l.vid === vid && l.status === "ok") && (w.lines || []).some((l: any) => l.vid === vid) && (!w.date || w.date >= todayTashkent())).map((w) => {
+      const v = (w.lines || []).find((l: any) => l.cat === "Площадки" && !l.extraOf);
+      return { id: w.id, names: w.names, date: w.date || "", venue: v?.name || "", vmeet: (w.meetings || []).filter((m: any) => m.with === vid).map((m: any) => ({ id: m.id, title: m.title, date: m.date, time: m.time || "", place: m.place || "" })) };
+    });
+    return { role: "vendor", pre, me: { ...PUBLIC_V(r.vendor.data), phone: r.vendor.data.phone || "", sex: r.vendor.data.sex || "m", joined: true }, weddings, team: teamAll.map(teamPublic) };
   }
   return { role: "none", owner: await ownerContact() };
 }

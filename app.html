@@ -10,6 +10,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#000000;--card:#121010;--line:#2a2423;--ink:#f2ede8;--mut:#a39a95;--acc:#b8323f;--acc2:#e05663}
+html{background:linear-gradient(180deg,#edf1ef 0%,#c9d5d1 30%,#8fa59e 68%,#5d7770 100%) fixed #5d7770;min-height:100%}
+html:not(.ready) body{background:transparent!important}html:not(.ready) body>*{visibility:hidden!important}
+html:not(.ready) body::after{content:'';position:fixed;left:50%;top:50%;width:28px;height:28px;margin:-14px;border-radius:50%;border:3px solid rgba(23,36,31,.15);border-top-color:#1d3a33;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -338,7 +342,6 @@ function detail(id){
   <div class="row"><span>Заметки</span>${esc(v.notes)||'—'}</div>
   <div class="row"><span>Пол</span>${v.sex==='f'?'Женщина':'Мужчина'}</div>
   <div class="row"><span>Бот</span>${v.joined?'<span style="color:#5fd184">подключён</span>':'не подключён: свадьбы увидит, когда войдёт в бота по номеру'}</div>
-  <div class="acts"><button class="btn" data-a="vprev" data-id="${esc(v.id)}">Как видит подрядчик</button></div>
   <div class="acts"><button class="btn del" data-a="del" data-id="${esc(v.id)}">Удалить</button><button class="btn pri" data-a="edit" data-id="${esc(v.id)}">Изменить</button></div>`);
 }
 function confirmDel(id){
@@ -524,7 +527,7 @@ function wdetail(id){
   <div class="kv"><div><span>Дата</span>${esc(dstr(w.date))}</div><div><span>Гостей</span>${guestsOf(w)||'по площадке'}</div>
   <div><span>Жених</span>${esc(fmtPhone(w.phoneG))||'—'}</div><div><span>Невеста</span>${esc(fmtPhone(w.phoneB))||'—'}</div><div style="grid-column:1/-1"><span>${mgrs(w).length>1?'Ведут':'Ведёт'}</span>${esc(mgrs(w).join(', '))}</div></div>
   ${secs.map(x=>acc(w,...x)).join('')}
-  <div class="acts"><button class="btn" data-a="wedit" data-w="${esc(w.id)}">Данные пары</button><button class="btn" data-a="preview" data-w="${esc(w.id)}">Как видит пара</button></div>
+  <div class="acts"><button class="btn" data-a="wedit" data-w="${esc(w.id)}">Данные пары</button></div>
   <div class="acts"><button class="btn del" data-a="wdel" data-w="${esc(w.id)}">Удалить свадьбу</button></div>`,true);
 }
 let wcover=null;
@@ -978,7 +981,7 @@ function coupleApp(w,side){
 }
 
 // ===== Кабинет подрядчика (новый вид) =====
-const VP={t:'home',wid:null,me:null,ws:[]};
+const VP={t:'home',wid:null,me:null,ws:[],pre:[],wt:'ok'};
 const vpCss=`
 #cp .wcard{display:flex;gap:14px;align-items:center;background:var(--card);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.6);border-radius:22px;padding:14px 16px;margin-top:10px;cursor:pointer;width:100%;text-align:left;color:var(--ink);font-family:Manrope,sans-serif}
 #cp .wcard .tt{flex:1;min-width:0}#cp .wcard b{display:block;font-size:14.5px}#cp .wcard small{color:var(--mut);font-size:12px}
@@ -1001,11 +1004,12 @@ const vpVenue=w=>(w.lines||[]).find(l=>l.cat==='Площадки');
 const vpUp=()=>VP.ws.filter(w=>{const d=daysTo(w.date);return d==null||d>=0}).sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1);
 const vpPast=()=>VP.ws.filter(w=>{const d=daysTo(w.date);return d!=null&&d<0}).sort((a,b)=>a.date<b.date?1:-1);
 const vpTasks=()=>VP.ws.flatMap(w=>(w.vtasks||[]).map(t=>Object.assign({_w:w},t)));
-const vpMeets=()=>VP.ws.flatMap(w=>(w.vmeet||[]).map(m=>Object.assign({_w:w},m))).filter(m=>{const x=daysTo(m.date);return x!=null&&x>=0}).sort((a,b)=>(a.date+(a.time||''))<(b.date+(b.time||''))?-1:1);
+const vpMeets=()=>VP.ws.concat(VP.pre).flatMap(w=>(w.vmeet||[]).map(m=>Object.assign({_w:w},m))).filter(m=>{const x=daysTo(m.date);return x!=null&&x>=0}).sort((a,b)=>(a.date+(a.time||''))<(b.date+(b.time||''))?-1:1);
 const vpTaskRow=(t,showW)=>`<div class="task${t.done?' done':cp_isHot(t)?' chot':''}">${cp_dateBox(t.due)}<div class="tt"><b>${esc(t.title)}</b><div class="cst">${showW?esc(t._w.names)+' · ':''}${esc(cp_taskSt(t))}</div></div>${t.done?'':`<button class="cup" data-vpdone="${esc(t.id)}" data-w="${esc(t._w.id)}">Готово</button>`}</div>`;
 const vpMeetRow=(m,showW)=>{const x=cp_pd(m.date);return `<div class="meet"><div class="date"><b>${x.getDate()}</b><small>${cp_MON[x.getMonth()]}</small></div><div class="tt"><b>${esc(m.title)}</b><small>${[showW?m._w.names:'',m.time,m.place].filter(Boolean).map(esc).join(' · ')}</small></div></div>`};
 const vpArr=(w,inv)=>w.arrive?`<div class="arrt${inv?' inv':''}"><div><small>Ваш приезд</small><b>${esc(w.arrive)}</b></div>${w.arriveNote?`<span>${esc(w.arriveNote)}</span>`:''}</div>`:'';
 const vpPills=w=>{const V=vpVenue(w);return `<div class="pills sm">${w.date?`<span class="pill">${cp_ddot(w.date)}</span>`:''}${V?`<span class="pill">${esc(V.name)}</span>`:''}${w.guests?`<span class="pill">${w.guests} ${cp_plural(w.guests,'гость','гостя','гостей')}</span>`:''}</div>`};
+const vpPreCard=w=>{const x=cp_pd(w.date);return `<div class="wcard" style="cursor:default">${x?`<div class="date"><b>${x.getDate()}</b><small>${cp_MON[x.getMonth()]}</small></div>`:'<div class="date nd"><b>дата<br>?</b></div>'}<div class="tt"><b>${esc(w.names)}</b><small>${[x?x.getFullYear():'дата уточняется',w.venue].filter(Boolean).map(esc).join(' · ')}</small></div><span class="dleft">предбронь</span></div>`};
 const vpWcard=w=>{const d=daysTo(w.date),x=cp_pd(w.date),V=vpVenue(w);return `<button class="wcard" data-vpw="${esc(w.id)}">${x?`<div class="date"><b>${x.getDate()}</b><small>${cp_MON[x.getMonth()]}</small></div>`:'<div class="date nd"><b>без<br>даты</b></div>'}<div class="tt"><b>${esc(w.names)}</b><small>${V?esc(V.name):''}</small></div>${d==null?'':d<0?`<span class="dleft">${x.getFullYear()}</span>`:d===0?'<span class="dleft">сегодня</span>':`<span class="dleft">${d} ${cp_plural(d,'день','дня','дней')}</span>`}</button>`};
 function vpView(){
   const me=VP.me,t=VP.t;const role=me.cat==='Ведущие'?'Ведущий':me.cat==='Площадки'?'Площадка':me.cat;const n=VP.ws.length;
@@ -1028,7 +1032,9 @@ function vpView(){
   if(t==='tasks'){const all=vpTasks(),op=all.filter(x=>!x.done).sort(tsort),dn=all.filter(x=>x.done);
     return cp_backBtn('home','Задачи').replace('data-cpgo','data-vpgo')+(op.length?op.map(x=>vpTaskRow(x,true)).join(''):'<div class="card"><div class="empty">Пока задач нет</div></div>')+(dn.length?`<div class="h2">Сделано</div>`+dn.map(x=>vpTaskRow(x,true)).join(''):'')}
   if(t==='meets'){const ms=vpMeets();return cp_backBtn('home','Встречи').replace('data-cpgo','data-vpgo')+`<div class="card">${ms.length?ms.map(m=>vpMeetRow(m,true)).join(''):'<div class="empty">Ближайших встреч пока нет</div>'}</div>`}
-  if(t==='weds'){const up=vpUp(),ps=vpPast();return `<div class="t1">Свадьбы</div>${up.length?'<div class="h2" style="margin-top:4px">Предстоящие</div>'+up.map(vpWcard).join(''):'<div class="card"><div class="empty">Предстоящих свадеб пока нет</div></div>'}${ps.length?`<button class="more" data-vpgo="past">Проведённые<span><small>${ps.length}</small>${cp_CH}</span></button>`:''}`}
+  if(t==='weds'){const up=vpUp(),ps=vpPast(),pre=VP.pre.slice().sort((a,b)=>(a.date||'9')<(b.date||'9')?-1:1);const isPre=VP.wt==='pre';
+    return `<div class="t1">Свадьбы</div><div class="seg" style="margin-bottom:6px"><button data-vpwt="ok" class="${isPre?'':'on'}">Договорились · ${up.length}</button><button data-vpwt="pre" class="${isPre?'on':''}">Предбронь · ${pre.length}</button></div>
+    ${isPre?(pre.length?pre.map(vpPreCard).join(''):'<div class="card" style="margin-top:10px"><div class="empty">Предброней пока нет</div></div>'):(up.length?up.map(vpWcard).join(''):'<div class="card" style="margin-top:10px"><div class="empty">Предстоящих свадеб пока нет</div></div>')+(ps.length?`<button class="more" data-vpgo="past">Проведённые<span><small>${ps.length}</small>${cp_CH}</span></button>`:'')}`}
   if(t==='past')return cp_backBtn('weds','Проведённые').replace('data-cpgo','data-vpgo')+vpPast().map(vpWcard).join('');
   if(t==='wd'){const w=VP.ws.find(x=>x.id===VP.wid);if(!w)return '';const past=daysTo(w.date)<0;const ts=(w.vtasks||[]).map(x=>Object.assign({_w:w},x));const op=ts.filter(x=>!x.done).sort(tsort);const ms=(w.vmeet||[]).map(m=>Object.assign({_w:w},m)).filter(m=>daysTo(m.date)>=0).sort((a,b)=>(a.date+(a.time||''))<(b.date+(b.time||''))?-1:1);const tm=(w.timing||[]).slice().sort((x,y)=>x.time<y.time?-1:1);
     return cp_backBtn(past?'past':'weds',esc(w.names)).replace('data-cpgo','data-vpgo')+`<div style="margin-top:-6px">${vpPills(w)}</div>${vpArr(w,false)}
@@ -1048,7 +1054,7 @@ function vpView(){
 const VP_PARENT={tasks:'home',meets:'home',past:'weds',wd:'weds'};
 function vpRender(keep){const b=document.querySelector('#cp .body');const sc=b.scrollTop;document.querySelector('#cp .in').innerHTML=vpView();const p=VP_PARENT[VP.t]||VP.t;document.querySelectorAll('#cp .nav button').forEach(x=>x.classList.toggle('on',x.dataset.cpt===p));b.scrollTop=keep?sc:0}
 function vendorApp(st){
-  VP.me=st.me;VP.ws=st.weddings||[];
+  VP.me=st.me;VP.ws=st.weddings||[];VP.pre=st.pre||[];
   const css=document.createElement('style');css.textContent=cpCss+vpCss;document.head.appendChild(css);
   document.body.classList.add('cp');
   if(TGA){try{TGA.setHeaderColor('#edf1ef');TGA.setBackgroundColor('#5d7770');TGA.setBottomBarColor&&TGA.setBottomBarColor('#5d7770')}catch(e){}}
@@ -1060,6 +1066,7 @@ function vendorApp(st){
   root.addEventListener('click',e=>{
     const n=e.target.closest('[data-cpt]');if(n){VP.t=n.dataset.cpt;vpRender();return}
     const g=e.target.closest('[data-vpgo]');if(g){VP.t=g.dataset.vpgo;vpRender();return}
+    const wt=e.target.closest('[data-vpwt]');if(wt){VP.wt=wt.dataset.vpwt;vpRender(true);return}
     const w=e.target.closest('[data-vpw]');if(w){VP.wid=w.dataset.vpw;VP.t='wd';vpRender();return}
     const tg=e.target.closest('[data-cptg]');if(tg){const u='https://t.me/+'+tg.dataset.cptg;try{TGA&&TGA.openTelegramLink?TGA.openTelegramLink(u):window.open(u)}catch(er){location.href=u}return}
     const ar=e.target.closest('[data-vparr]');if(ar){const W=VP.ws.find(x=>x.id===ar.dataset.w);const nw=new Date(),tt=String(nw.getHours()).padStart(2,'0')+':'+String(nw.getMinutes()).padStart(2,'0');W.arr=W.arr||{};W.arr[VP.me.id]=ar.dataset.vparr==='here'?{st:'here',t:tt}:{st:'late',m:+ar.dataset.m,t:tt};call('arrive',{wid:W.id,st:ar.dataset.vparr,m:ar.dataset.m}).catch(er=>toast('Не отправилось: '+er.message));vpRender(true);return}
@@ -1085,7 +1092,7 @@ const start=async()=>{
   if(st.role==='nophone'){shell('<div class="empty" style="margin-top:30vh;text-align:center">Сначала поделитесь номером в чате с ботом, потом откройте кабинет снова.</div>');return}
   shell(`<div class="empty" style="margin-top:30vh;text-align:center">Вас пока нет в базе. Напишите нам${st.owner?': '+esc(st.owner):''}</div>`);
 };
-start();
+start().finally(()=>document.documentElement.classList.add('ready'));
 }
 </script>
 </body>

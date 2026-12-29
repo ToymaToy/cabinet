@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ToymaToy</title><style>html,body{margin:0;background:#000;color:#8a8380;font:14px system-ui,sans-serif}.l{position:fixed;inset:0;display:grid;place-items:center}</style></head>
-<body><div class="l">Загружаем кабинет…</div>
+<title>ToymaToy</title><style>html,body{margin:0;min-height:100%;background:linear-gradient(180deg,#edf1ef 0%,#c9d5d1 30%,#8fa59e 68%,#5d7770 100%) fixed #5d7770;color:#3d4f49;font:14px system-ui,sans-serif}.l{position:fixed;inset:0;display:grid;place-items:center}</style></head>
+<body><div class="l"></div>
 <script>
 // Всегда берём свежую версию кабинета, чтобы Telegram не показывал старую из кэша
 fetch('app.html?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(h=>{document.open();document.write(h);document.close()})
