@@ -941,13 +941,13 @@ const cpPlanCss=`
 #cp .pplan .pel{cursor:pointer;transition:opacity .4s}
 #cp .pplan.zoom .pel:not(.on){opacity:.15}
 #cp .pplan.zoom .pel.on{filter:drop-shadow(0 18px 14px rgba(20,40,35,.25))}
-#cp .psheet{position:fixed;left:8px;right:8px;bottom:8px;border-radius:28px!important;z-index:12;max-height:52%;background:linear-gradient(180deg,#f3f6f4,#e2eae7);border-radius:28px 28px 0 0;box-shadow:0 -14px 30px rgba(20,40,35,.2);transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
+#cp .psheet{position:fixed;left:8px;right:8px;bottom:8px;border-radius:28px!important;z-index:12;max-height:56%;background:linear-gradient(180deg,#f3f6f4,#e2eae7);border-radius:28px 28px 0 0;box-shadow:0 -14px 30px rgba(20,40,35,.2);transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;max-width:560px;margin:0 auto}
 #cp .psheet.on{transform:none}
-#cp .psh{display:flex;justify-content:space-between;align-items:center;padding:18px 22px 8px}#cp .psh b{font-size:18px}#cp .psh small{display:block;color:var(--mut);font-size:12px}
+#cp .psh{display:flex;justify-content:space-between;align-items:center;padding:14px 22px 6px}#cp .psh b{font-size:18px}#cp .psh small{display:block;color:var(--mut);font-size:12px}
 #cp .px{width:36px;height:36px;border-radius:50%;border:0;background:rgba(23,36,31,.08);font-size:18px;cursor:pointer}
 #cp .cp-pl{overflow-y:auto;padding:4px 22px 10px}
-#cp .psl{display:flex;align-items:center;gap:10px;padding:4px 0}#cp .psl span{width:24px;text-align:right;font-weight:700;color:var(--mut);font-size:13px;flex:none}
-#cp .psl input{flex:1;min-width:0;height:44px;border-radius:14px;border:1px solid rgba(23,36,31,.12);background:rgba(255,255,255,.85);padding:0 14px;font:600 16px Manrope,sans-serif;color:var(--ink);outline:none}
+#cp .psl{display:flex;align-items:center;gap:8px;padding:2px 0}#cp .psl span{width:24px;text-align:right;font-weight:700;color:var(--mut);font-size:13px;flex:none}
+#cp .psl input{flex:1;min-width:0;height:36px;border-radius:11px;border:1px solid rgba(23,36,31,.12);background:rgba(255,255,255,.85);padding:0 14px;font:600 16px Manrope,sans-serif;color:var(--ink);outline:none}
 #cp .pfoot{padding:10px 22px calc(18px + env(safe-area-inset-bottom,0px))}
 body:has(#cp .psheet.on) #cp .nav{transform:translateY(140%);transition:transform .3s}
 `;
