@@ -1009,6 +1009,7 @@ body.cp .crop{z-index:100}
 #cp .pills::-webkit-scrollbar{display:none}
 #cp .pill{flex:none;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.75);border-radius:999px;padding:5px 9px;font-size:11.5px;font-weight:600;white-space:nowrap}
 #cp .h2{font-weight:700;font-size:15px;margin:22px 2px 10px}
+#cp .h2go{display:flex;align-items:center;gap:4px;border:0;background:none;padding:0;color:var(--ink);font-family:Manrope,sans-serif;cursor:pointer;text-align:left}#cp .h2go svg.ch{width:16px;height:16px;opacity:.7}
 #cp .t1{font-weight:700;font-size:28px;letter-spacing:-.01em;margin:6px 2px 14px}
 #cp .dark{background:linear-gradient(160deg,#28493f,#16302a);color:#eef4f1;box-shadow:0 14px 30px rgba(20,40,35,.25);border-radius:26px;padding:18px}
 #cp .card{background:var(--card);border:1px solid rgba(255,255,255,.6);border-radius:24px;padding:16px;-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 30px rgba(30,50,45,.08)}
@@ -1111,7 +1112,7 @@ function cpView(){
   const w=CP.w,t=CP.t;const d=daysTo(w.date);const V=cp_venueLine(w),G=guestsOf(w);
   const pt=cp_pairTasks(w),open_=pt.filter(x=>!x.done).sort(tsort),done=pt.filter(x=>x.done);
   const allT=(w.tasks||[]).filter(x=>x.who==='pair'||x.who==='us'),allOpen=allT.filter(x=>!x.done).sort(tsort),allDone=allT.filter(x=>x.done);
-  const vends=(w.lines||[]).filter(l=>!l.extraOf);const T=totals(w)['$'];
+  const vends=(w.lines||[]).filter(l=>!l.extraOf);const T=Object.assign({sum:0,paid:0},totals(w)['$']);T.sum=+T.sum||0;T.paid=+T.paid||0;
   if(t==='home'){
     const dd=cp_pd(w.date);const p=d!=null&&d>=0?Math.max(4,Math.min(100,Math.round(100-d/365*100))):100;
     const nx=allOpen[0];
@@ -1132,14 +1133,14 @@ function cpView(){
   if(t==='wed'){const p=T.sum?Math.round(T.paid/T.sum*100):0;const tm=(w.timing||[]).length;
     return `<div class="t1">Свадьба</div>
     <div class="card est"><div class="ring2" style="--p:${p}"><div><div><b>${p}%</b><small>оплачено</small></div></div></div><div style="flex:1;min-width:0"><div class="lbl">Смета</div><div class="csum">${fmt(T.sum)} $</div><div class="ckv"><span>Оплачено</span>${fmt(T.paid)} $</div><div class="ckv"><span>Осталось</span>${fmt(T.sum-T.paid)} $</div></div></div>
-    <div class="h2">Подрядчики</div>
-    <div class="card">${vends.length?vends.slice(0,3).map(l=>cp_vendRow(w,l)).join('')+(vends.length>3?`<button class="link" data-cpgo="vendors">Все подрядчики · ${vends.length} ${cp_CH}</button>`:''):'<div class="empty">Подрядчиков пока нет</div>'}</div>
+    <button class="h2 h2go" data-cpgo="vendors">Подрядчики${vends.length?' · '+vends.length:''}${cp_CH}</button>
+    <div class="card">${vends.length?vends.slice(0,2).map(l=>cp_vendRow(w,l)).join('')+(vends.length>2?`<button class="link" data-cpgo="vendors">Все подрядчики · ${vends.length} ${cp_CH}</button>`:''):'<div class="empty">Подрядчиков пока нет</div>'}</div>
     <button class="more" data-cpgo="base">База подрядчиков<span><small>${(CP.base||[]).length} ${cp_plural((CP.base||[]).length,'подрядчик','подрядчика','подрядчиков')}</small>${cp_CH}</span></button>
     ${w.plan&&w.plan.els&&w.plan.els.length?(()=>{const q=plStats(w.plan,w.seats);return `<button class="more" data-cpgo="seat">Рассадка<span><small>${q.f} из ${q.tot} гостей</small>${cp_CH}</span></button>`})():''}
     <button class="more" data-cpgo="timing">Тайминг дня<span><small>${tm?tm+' '+cp_plural(tm,'пункт','пункта','пунктов'):'пока пусто'}</small>${cp_CH}</span></button>`}
   if(t==='base')return cpBaseHTML();
   if(t==='seat')return cpSeatHTML(w);
-  if(t==='vendors')return cp_backBtn('wed','Подрядчики')+`<div class="card">${vends.map(l=>cp_vendRow(w,l)).join('')}</div>`;
+  if(t==='vendors'){const ok=vends.filter(l=>l.status==='ok'),pre=vends.filter(l=>l.status!=='ok');return cp_backBtn('wed','Подрядчики')+(ok.length?`<div class="h2" style="margin-top:0">Договорились · ${ok.length}</div><div class="card">${ok.map(l=>cp_vendRow(w,l)).join('')}</div>`:'')+(pre.length?`<div class="h2">Предбронь · ${pre.length}</div><div class="card">${pre.map(l=>cp_vendRow(w,l)).join('')}</div>`:'')+(!vends.length?'<div class="card"><div class="empty">Подрядчиков пока нет</div></div>':'')}
   if(t==='timing'){const tm=(w.timing||[]).slice().sort((a,b)=>a.time<b.time?-1:1);
     return cp_backBtn('wed','Тайминг дня')+`<div class="card">${tm.length?tm.map(x=>`<div class="tm"><div class="ctmt">${esc(x.time)}</div><div class="tmx"><b>${esc(x.title)}</b>${x.note?`<small>${esc(x.note)}</small>`:''}</div></div>`).join(''):'<div class="empty">Тайминг появится ближе к свадьбе</div>'}</div>`}
   if(t==='acc'){const nm=cp_firstOf(w.names,CP.side);const ph=CP.side==='b'?w.phoneB:w.phoneG;
