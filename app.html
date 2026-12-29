@@ -1009,6 +1009,7 @@ body.cp .crop{z-index:100}
 #cp .pills::-webkit-scrollbar{display:none}
 #cp .pill{flex:none;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.75);border-radius:999px;padding:5px 9px;font-size:11.5px;font-weight:600;white-space:nowrap}
 #cp .h2{font-weight:700;font-size:15px;margin:22px 2px 10px}
+#cp .back+.t1,#cp .back+div{margin-top:50px}
 #cp .h2go{display:flex;align-items:center;gap:4px;border:0;background:none;padding:0;color:var(--ink);font-family:Manrope,sans-serif;cursor:pointer;text-align:left}#cp .h2go svg.ch{width:16px;height:16px;opacity:.7}
 #cp .t1{font-weight:700;font-size:28px;letter-spacing:-.01em;margin:6px 2px 14px}
 #cp .dark{background:linear-gradient(160deg,#28493f,#16302a);color:#eef4f1;box-shadow:0 14px 30px rgba(20,40,35,.25);border-radius:26px;padding:18px}
@@ -1045,7 +1046,7 @@ body.cp .crop{z-index:100}
 #cp .more span{display:flex;align-items:center}
 #cp svg.ch{width:18px;height:18px}
 #cp .link{display:flex;justify-content:center;gap:4px;align-items:center;padding:12px 0 2px;border:0;border-top:1px solid var(--line);background:none;width:100%;font:700 13.5px Manrope,sans-serif;color:var(--ink);cursor:pointer}
-#cp .back{position:sticky;top:calc(8px + var(--tg-content-safe-area-inset-top,0px) + var(--tg-safe-area-inset-top,0px));z-index:5;display:inline-flex;align-items:center;gap:6px;font:700 14px Manrope,sans-serif;color:#17241f;cursor:pointer;margin:0 0 10px -4px;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:999px;padding:9px 16px 9px 10px;box-shadow:0 6px 18px rgba(20,40,35,.12)}
+#cp .back{position:fixed;top:calc(8px + var(--tg-content-safe-area-inset-top,0px) + var(--tg-safe-area-inset-top,0px));left:12px;z-index:6;display:inline-flex;align-items:center;gap:6px;font:700 14px Manrope,sans-serif;color:#17241f;cursor:pointer;margin:0;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:999px;padding:9px 16px 9px 10px;box-shadow:0 6px 18px rgba(20,40,35,.12)}
 #cp .est{display:flex;gap:16px;align-items:center}
 #cp .ring2{width:92px;height:92px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--dark) calc(var(--p)*1%),rgba(255,255,255,.5) 0)}
 #cp .ring2>div{width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.75);display:grid;place-items:center;text-align:center;line-height:1}
