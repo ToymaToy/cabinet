@@ -453,6 +453,17 @@ function tmform(wid,mid){
    <div class="err" id="err"></div>
    <div class="acts">${m.id?`<button type="button" class="btn del" data-a="tmdel" data-w="${esc(wid)}" data-m="${esc(m.id)}">Удалить</button>`:''}<button class="btn pri" type="submit">Сохранить</button></div></form>`);
 }
+function mtgform(wid,mid){
+  const w=S.weddings.find(x=>x.id===wid);const m=(w.meetings||[]).find(x=>x.id===mid)||{id:'',date:'',time:'',title:'',place:''};
+  open(`<div class="bar"><h2>${m.id?'Встреча':'Новая встреча'}</h2><button class="x" data-a="wopen" data-w="${esc(wid)}" aria-label="Закрыть">×</button></div>
+  <form id="gf" data-w="${esc(wid)}" data-m="${esc(m.id)}">
+   <label for="g_title">Что за встреча</label><input id="g_title" class="f" value="${esc(m.title)}" placeholder="Дегустация меню" autocomplete="off">
+   <label for="g_date">Дата</label><input id="g_date" class="f" type="date" value="${esc(m.date)}">
+   <label for="g_time">Время</label><input id="g_time" class="f" type="time" value="${esc(m.time)}">
+   <label for="g_place">Где</label><input id="g_place" class="f" value="${esc(m.place)}" placeholder="Офис ToymaToy, Гулобод 38А" autocomplete="off">
+   <div class="err" id="err"></div>
+   <div class="acts">${m.id?`<button type="button" class="btn del" data-a="mtgdel" data-w="${esc(wid)}" data-m="${esc(m.id)}">Удалить</button>`:''}<button class="btn pri" type="submit">Сохранить</button></div></form>`);
+}
 function acc(w,key,title,meta,body,light){const k=w.id+':'+key;const on=S.acc.includes(k)||(key==='tm'&&daysTo(w.date)===0&&!S.accOff.includes(k));
   return `<div class="grp sec${light?' lt':''}${on?' on':''}"><button class="gh" data-acc="${esc(k)}" aria-expanded="${on}"><span><b>${title}</b></span><span class="gc">${meta?`<span class="pill">${meta}</span>`:''}<span class="arr">›</span></span></button><div class="gb"><div><div class="gin">${body}</div></div></div></div>`}
 function wdetail(id){
@@ -465,6 +476,7 @@ function wdetail(id){
      ${(()=>{const ls=w.lines.filter(l=>(l.status==='ok'?'ok':'wait')===S.lf);return ls.length?ls.map(l=>lineCard(l,w)).join(''):'<div class="empty" style="padding:12px 0">Здесь пока никого</div>'})()}
      <div class="acts" style="margin:6px 0 10px"><button class="btn pri" data-a="lineadd" data-w="${esc(w.id)}">+ Добавить подрядчика</button></div>`],
    ['tm','Тайминг дня',tmN?tmN+' пунктов':'',(daysTo(w.date)===0?(()=>{const vs=w.lines.filter(l=>l.status==='ok'&&l.cat!=='Площадки');return vs.length?`<div class="onsite"><div class="osh">Кто на месте</div>${vs.map(l=>{const a=w.arr&&w.arr[l.vid];return `<div class="osr"><span>${esc(l.name)}<small>${esc(l.cat)}</small></span>${a?`<span class="arrv ${a.st}" style="margin:0">${a.st==='here'?'на месте · '+esc(a.t):'опаздывает '+a.m+' мин'}</span>`:'<span class="osn">ещё нет</span>'}</div>`}).join('')}</div>`:''})():'')+timingBlock(w)+`<div class="vfile"><span><b>Файл для подрядчиков</b><small>${w.vfile?esc(w.vfile):'Загрузите за 1–2 дня до свадьбы, подрядчики увидят его у себя'}</small></span><label for="vf_${esc(w.id)}" class="btn" style="display:flex;align-items:center;justify-content:center;flex:none;width:auto;padding:0 14px;height:34px;font-size:13px">${w.vfile?'Заменить':'Загрузить'}</label><input id="vf_${esc(w.id)}" class="vh" type="file" data-vf="${esc(w.id)}"></div><div style="height:6px"></div>`],
+   ['mt','Встречи с парой',(w.meetings||[]).filter(m=>{const x=daysTo(m.date);return x!=null&&x>=0}).length?String((w.meetings||[]).filter(m=>{const x=daysTo(m.date);return x!=null&&x>=0}).length):'',`<div style="padding:6px 0 2px">${(w.meetings||[]).slice().sort((a,b)=>(a.date+(a.time||''))<(b.date+(b.time||''))?-1:1).map(m=>`<button class="tmr" data-a="mtg" data-w="${esc(w.id)}" data-m="${esc(m.id)}"${daysTo(m.date)<0?' style="opacity:.5"':''}><span class="tmt">${esc(dshort(m.date))}</span><span><b>${esc(m.title)}</b><small>${[m.time,m.place].filter(Boolean).map(esc).join(' · ')}</small></span></button>`).join('')||'<div class="empty" style="padding:12px 0">Встреч пока нет. Пара увидит их на главной.</div>'}</div><div class="acts" style="margin:6px 0 10px"><button class="btn" style="height:40px;font-size:14px" data-a="mtgadd" data-w="${esc(w.id)}">+ Встреча</button></div>`],
    ['tk','Сроки',left?left+' осталось':'',[['us','Наши задачи'],['pair','Задачи пары']].map(([k,tt])=>{const xs=ts.filter(x=>x.who===k).sort(tsort);return `<div style="font-size:13px;margin:10px 0 6px">${tt} · ${xs.filter(x=>!x.done).length} осталось</div><div class="tbox">${xs.length?xs.map(x=>trow(x,w)).join(''):'<div class="empty" style="padding:12px 0">Задач нет</div>'}</div>`}).join('')+`<div class="acts" style="margin:6px 0 10px"><button class="btn pri" data-a="taskadd" data-w="${esc(w.id)}">+ Задача</button></div>`]];
   if(d===0)secs.unshift(secs.splice(2,1)[0]);
   open(`<div class="bar"><h2>Свадьба</h2><button class="x" data-a="close" aria-label="Закрыть">×</button></div>
@@ -676,6 +688,9 @@ $('sheet').addEventListener('click',e=>{
   if(a==='cdel'){S.team.splice(+b.dataset.i,1);close();render();return}
   if(a==='tm'){tmform(wid,b.dataset.m);return}
   if(a==='tmadd'){tmform(wid,'');return}
+  if(a==='mtg'){mtgform(wid,b.dataset.m);return}
+  if(a==='mtgadd'){mtgform(wid,'');return}
+  if(a==='mtgdel'){W.meetings=(W.meetings||[]).filter(x=>x.id!==b.dataset.m);render();wdetail(wid);return}
   if(a==='tmdel'){W.timing=W.timing.filter(x=>x.id!==b.dataset.m);render();wdetail(wid);return}
   if(a==='taskadd'){tform(wid,'');return}
   if(a==='tdel'){W.tasks=W.tasks.filter(x=>x.id!==b.dataset.t);render();if(S.view==='t')close();else wdetail(wid);return}
@@ -705,6 +720,10 @@ $('sheet').addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;
   if(f.id==='cf'){const first=$('c_first').value.trim(),last=$('c_last').value.trim();if(!first){$('err').textContent='Впишите имя';return}const i=+f.dataset.i;const name=(first+' '+last).trim();const d={name,first,last,phone:$('c_phone').value.replace(/\D/g,'').length>3?$('c_phone').value.trim():'',photo:cphoto||'',photoAuto:false};
     if(i>=0){const old=S.team[i].name;S.team[i]=d;if(old!==name)S.weddings.forEach(w=>{if(w.managers)w.managers=w.managers.map(x=>x===old?name:x)})}else S.team.push(d);close();render();return}
+  if(f.id==='gf'){const title=$('g_title').value.trim(),date=$('g_date').value;if(!title||!date){$('err').textContent='Укажите встречу и дату';return}
+    const W=S.weddings.find(x=>x.id===f.dataset.w);W.meetings=W.meetings||[];const d={title,date,time:$('g_time').value,place:$('g_place').value.trim()};
+    if(f.dataset.m)Object.assign(W.meetings.find(x=>x.id===f.dataset.m),d);else W.meetings.push({id:'g'+Date.now(),...d});
+    render();wdetail(W.id);return}
   if(f.id==='mf'){const time=$('m_time').value,title=$('m_title').value.trim();if(!time||!title){$('err').textContent='Укажите время и что происходит';return}
     const W=S.weddings.find(x=>x.id===f.dataset.w);W.timing=W.timing||[];const d={time,title,note:$('m_note').value.trim()};
     if(f.dataset.m)Object.assign(W.timing.find(x=>x.id===f.dataset.m),d);else W.timing.push({id:'m'+Date.now(),...d});
@@ -738,6 +757,178 @@ $('sheet').addEventListener('submit',e=>{
 });
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
+// ===== Кабинет пары (новый вид) =====
+const CP={t:'home',w:null,side:'g'};
+const cpCss=`
+body.cp{background:#5d7770;color:#17241f;font:15px/1.4 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body.cp>*:not(#cp):not(#toast){display:none!important}
+#cp{--ink:#17241f;--mut:#5d6f69;--card:rgba(255,255,255,.38);--line:rgba(23,36,31,.10);--dark:#1d3a33;--hot:#d0643b;--ok:#2f7a57;position:fixed;inset:0;overflow:hidden;background:radial-gradient(90% 45% at 15% 0%,rgba(255,255,255,.85) 0%,transparent 70%),radial-gradient(80% 50% at 100% 70%,rgba(140,170,160,.55) 0%,transparent 70%),linear-gradient(180deg,#edf1ef 0%,#c9d5d1 30%,#8fa59e 68%,#5d7770 100%)}
+#cp *{box-sizing:border-box}
+#cp .body{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(18px + var(--tg-content-safe-area-inset-top,0px) + var(--tg-safe-area-inset-top,0px)) 16px calc(120px + env(safe-area-inset-bottom,0px));scrollbar-width:none}
+#cp .body::-webkit-scrollbar{display:none}
+#cp .in{max-width:520px;margin:0 auto}
+#cp .logo{display:block;height:15px;width:auto;filter:brightness(0);opacity:.78;margin:2px 0 14px}
+#cp .names{font-weight:700;font-size:30px;line-height:1.1;letter-spacing:-.01em;margin:2px 0 0;overflow-wrap:anywhere}
+#cp .pills{display:flex;flex-wrap:nowrap;gap:4px;margin-top:12px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#cp .pills::-webkit-scrollbar{display:none}
+#cp .pill{flex:none;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.75);border-radius:999px;padding:5px 9px;font-size:11.5px;font-weight:600;white-space:nowrap}
+#cp .h2{font-weight:700;font-size:15px;margin:22px 2px 10px}
+#cp .t1{font-weight:700;font-size:28px;letter-spacing:-.01em;margin:6px 2px 14px}
+#cp .dark{background:linear-gradient(160deg,#28493f,#16302a);color:#eef4f1;box-shadow:0 14px 30px rgba(20,40,35,.25);border-radius:26px;padding:18px}
+#cp .card{background:var(--card);border:1px solid rgba(255,255,255,.6);border-radius:24px;padding:16px;-webkit-backdrop-filter:blur(16px) saturate(1.2);backdrop-filter:blur(16px) saturate(1.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 10px 30px rgba(30,50,45,.08)}
+#cp .cd{display:flex;align-items:center;gap:16px}
+#cp .ring{width:96px;height:96px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(#cfe3db calc(var(--p)*1%),rgba(255,255,255,.12) 0)}
+#cp .ring>div{width:78px;height:78px;border-radius:50%;background:#1b3730;display:grid;place-items:center;text-align:center;line-height:1}
+#cp .ring b{font-size:26px;font-weight:700}#cp .ring small{display:block;font-size:10.5px;color:#9fb5ad;margin-top:3px}
+#cp .cd .lbl{font-size:12.5px;color:#9fb5ad}#cp .cd .cbig{font-size:17px;font-weight:600;margin:3px 0;white-space:nowrap}#cp .cd .sm{font-size:13px;color:#c9d8d2}
+#cp .need{display:flex;gap:12px;align-items:center}
+#cp .need .ic{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.7);color:var(--hot);display:grid;place-items:center;flex:none}
+#cp .need b{display:block;font-size:15px}#cp .need small{color:var(--mut);font-weight:700;font-size:12.5px}#cp .need small.chot{color:var(--hot)}
+#cp .btn2{display:flex;align-items:center;justify-content:center;height:44px;border-radius:999px;background:var(--dark);color:#fff;font:700 14px Manrope,sans-serif;margin-top:12px;border:0;width:100%;cursor:pointer}
+#cp .empty{text-align:center;padding:6px 8px;color:var(--mut);font-weight:600;font-size:14px}
+#cp .seg{display:flex;background:rgba(255,255,255,.4);border:1px solid rgba(255,255,255,.6);border-radius:999px;padding:4px;gap:4px}
+#cp .seg button{flex:1;text-align:center;padding:9px 0;border:0;background:none;border-radius:999px;font:700 13.5px Manrope,sans-serif;color:#3d4f49;cursor:pointer}
+#cp .seg button.on{background:var(--dark);color:#fff}
+#cp .task{display:flex;gap:14px;align-items:center;background:var(--card);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.6);border-radius:22px;padding:14px 16px;margin-top:10px;position:relative;overflow:hidden;transition:transform .45s ease,opacity .45s ease,max-height .4s ease .35s,margin .4s ease .35s,padding .4s ease .35s;max-height:200px}
+#cp .task::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:rgba(23,36,31,.18)}
+#cp .task.chot::before{background:var(--hot)}#cp .task.done::before{background:var(--ok)}
+#cp .date{width:44px;text-align:center;flex:none;line-height:1}
+#cp .date b{font-size:22px;font-weight:600;display:block}#cp .date small{font-size:11px;color:var(--mut)}
+#cp .date.nd b{font-size:14px;line-height:1.15}
+#cp .task .tt{flex:1;min-width:0}#cp .task .tt b{font-size:14.5px;display:block}
+#cp .task .cst{font-size:12.5px;font-weight:600;margin-top:3px;color:var(--mut)}
+#cp .task.chot .cst{color:var(--hot);font-weight:700}#cp .task.done .cst{color:var(--ok);font-weight:700}
+#cp .task.done .tt b{color:#7d8a85}
+#cp .cup{font:700 12px Manrope,sans-serif;color:var(--ink);background:rgba(255,255,255,.65);border:0;border-radius:999px;padding:8px 12px;flex:none;cursor:pointer}
+#cp .cup input{display:none}
+#cp .task.strike .tt b{text-decoration:line-through;color:#7d8a85}#cp .task.strike .cup{background:rgba(47,122,87,.16);color:var(--ok)}
+#cp .task.gone{transform:translateX(110%);opacity:0;max-height:0;margin-top:0;padding-top:0;padding-bottom:0;border-width:0}
+#cp .more{display:flex;align-items:center;justify-content:space-between;background:var(--card);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.6);border-radius:22px;padding:15px 16px;margin-top:10px;font-weight:700;font-size:14.5px;cursor:pointer;width:100%;color:var(--ink);font-family:Manrope,sans-serif;text-align:left}
+#cp .more small{color:var(--mut);font-weight:600;font-size:12.5px;margin-right:6px}
+#cp .more span{display:flex;align-items:center}
+#cp svg.ch{width:18px;height:18px}
+#cp .link{display:flex;justify-content:center;gap:4px;align-items:center;padding:12px 0 2px;border:0;border-top:1px solid var(--line);background:none;width:100%;font:700 13.5px Manrope,sans-serif;color:var(--ink);cursor:pointer}
+#cp .back{display:inline-flex;align-items:center;gap:6px;font:700 14px Manrope,sans-serif;color:#3d4f49;cursor:pointer;margin-bottom:6px;border:0;background:none;padding:0}
+#cp .est{display:flex;gap:16px;align-items:center}
+#cp .ring2{width:92px;height:92px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--dark) calc(var(--p)*1%),rgba(255,255,255,.5) 0)}
+#cp .ring2>div{width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.75);display:grid;place-items:center;text-align:center;line-height:1}
+#cp .ring2 b{font-size:19px}#cp .ring2 small{display:block;font-size:10px;color:var(--mut);margin-top:3px}
+#cp .est .lbl{font-size:12.5px;color:var(--mut)}#cp .est .csum{font-size:24px;font-weight:600;margin:2px 0 6px;white-space:nowrap}
+#cp .est .ckv{font-size:13px;display:flex;justify-content:space-between;gap:10px}#cp .est .ckv span{color:var(--mut)}
+#cp .vend{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}#cp .vend:first-child{border-top:0;padding-top:0}
+#cp .av{width:46px;height:46px;border-radius:14px;flex:none;background:linear-gradient(135deg,#9db3ab,#5f7c73) center/cover;display:grid;place-items:center;color:#fff;font-weight:600}
+#cp .vend .tt{flex:1;min-width:0}#cp .vend small{display:block;color:var(--mut);font-size:12px}
+#cp .vend b{font-size:13.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cp .chip{font-size:11.5px;font-weight:700;border-radius:999px;padding:5px 9px;flex:none}
+#cp .chip.ok{background:rgba(47,122,87,.14);color:var(--ok)}#cp .chip.wait{background:rgba(208,140,40,.16);color:#8a5a14}
+#cp .price{font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:3px}
+#cp .tm{display:flex;gap:14px;padding:8px 0}
+#cp .tm .ctmt{font-size:14px;font-weight:600;width:48px;flex:none}
+#cp .tm .tmx{flex:1;border-left:2px solid rgba(23,36,31,.15);padding-left:12px}
+#cp .tm .tmx b{font-size:14px;display:block}#cp .tm .tmx small{color:var(--mut);font-size:12px}
+#cp .meet{display:flex;gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}#cp .meet:first-child{border-top:0;padding-top:0}
+#cp .meet .tt{flex:1;min-width:0}#cp .meet b{font-size:14.5px;display:block}#cp .meet small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+#cp .acc{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+#cp .me{width:72px;height:72px;border-radius:50%;flex:none;background:linear-gradient(135deg,#9db3ab,#4f6c63) center/cover;border:3px solid rgba(255,255,255,.8);display:grid;place-items:center;color:#fff;font-size:24px;font-weight:600}
+#cp .ctwo{display:flex;justify-content:space-between;gap:12px}
+#cp .ctwo small{display:block;color:var(--mut);font-size:12px}#cp .ctwo b{font-size:14.5px;white-space:nowrap}
+#cp .ctwo>div:last-child{text-align:right}
+#cp .team{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}#cp .team:first-child{border-top:0;padding-top:0}
+#cp .team .av{border-radius:50%}#cp .team .tt{flex:1;min-width:0}#cp .team small{display:block;color:var(--mut);font-size:12px}
+#cp .btns{display:flex;gap:8px;flex:none}
+#cp .call{width:40px;height:40px;border-radius:50%;background:var(--dark);color:#fff;display:grid;place-items:center;flex:none;border:0;cursor:pointer;text-decoration:none}
+#cp .call.tg{background:rgba(255,255,255,.75);color:var(--dark)}
+#cp .ver{text-align:center;color:var(--mut);font-size:12px;margin-top:16px}
+#cp .nav{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:4;max-width:520px;margin:0 auto;display:flex;gap:4px;padding:6px;border-radius:34px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.85);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 14px 30px rgba(20,40,35,.2)}
+#cp .nav button{flex:1;min-width:0;height:58px;border:0;border-radius:28px;background:none;color:#4d605a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:600 11px Manrope,sans-serif;cursor:pointer}
+#cp .nav button.on{background:linear-gradient(160deg,#28493f,#16302a);color:#fff}
+#cp .nav svg{width:22px;height:22px}
+@media (max-width:350px){#cp .names{font-size:26px}#cp .cd{gap:12px}#cp .ring{width:84px;height:84px}#cp .ring>div{width:68px;height:68px}#cp .ring b{font-size:22px}#cp .est .csum{font-size:21px}#cp .nav button{font-size:10px}}
+@media (prefers-reduced-motion:reduce){#cp .task{transition:none}}
+`;
+const cp_CH='<svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>';
+const cp_MON=['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const cp_pd=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const cp_ddot=s=>{const d=cp_pd(s);return d?String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear():''};
+const cp_plural=(n,a,b,c)=>{const x=n%10,y=n%100;return x===1&&y!==11?a:x>=2&&x<=4&&(y<10||y>=20)?b:c};
+const cp_ymd=s=>{const t=new Date(),a=new Date(t.getFullYear(),t.getMonth(),t.getDate()),b=cp_pd(s);if(!b||b<a)return '';let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();let x=new Date(a.getFullYear(),a.getMonth()+m,a.getDate());if(x>b){m--;x=new Date(a.getFullYear(),a.getMonth()+m,a.getDate())}const d=Math.round((b-x)/864e5);const parts=[];if(m)parts.push(m+' '+cp_plural(m,'месяц','месяца','месяцев'));if(d)parts.push(d+' '+cp_plural(d,'день','дня','дней'));return parts.join(' и ')};
+const cp_maskPh=p=>{const d=(p||'').replace(/\D/g,'');return d.length>=12?'+'+d.slice(0,3)+' ** *** '+d.slice(-4,-2)+' '+d.slice(-2):(p||'')};
+const cp_firstOf=(names,side)=>{const p=(names||'').split(/\s+и\s+|\s*&\s*|\s*,\s*/);return (side==='b'?p[1]:p[0])||p[0]||''};
+const cp_venueLine=w=>(w.lines||[]).find(l=>l.cat==='Площадки'&&!l.extraOf);
+const cp_vTotal=(w,l)=>lineTotal(l)+(w.lines||[]).filter(x=>x.extraOf&&x.vid===l.vid&&l.cat==='Площадки').reduce((s,x)=>s+lineTotal(x),0);
+const cp_avBox=(name,photo,cls)=>`<div class="${cls||'av'}"${photo?` style="background-image:url('${esc(photo)}')"`:''}>${photo?'':esc((name||'?').trim().charAt(0).toUpperCase())}</div>`;
+const cp_pairTasks=w=>(w.tasks||[]).filter(t=>t.who==='pair');
+const cp_usTasks=w=>(w.tasks||[]).filter(t=>t.who==='us');
+const cp_isHot=t=>{const d=daysTo(t.due);return !t.done&&d!=null&&d<=7};
+const cp_taskSt=t=>{if(t.done)return '✓ сделано';const d=daysTo(t.due);if(d==null)return 'без срока';if(d<0)return 'горит · срок прошёл';if(d===0)return 'горит · сегодня';if(d<=7)return 'горит · осталось '+d+' '+cp_plural(d,'день','дня','дней');if(d<=30)return 'через '+d+' '+cp_plural(d,'день','дня','дней');const wk=Math.round(d/7);return 'через '+wk+' '+cp_plural(wk,'неделю','недели','недель')};
+const cp_dateBox=s=>{const d=cp_pd(s);return d?`<div class="date"><b>${d.getDate()}</b><small>${cp_MON[d.getMonth()]}</small></div>`:'<div class="date nd"><b>без<br>срока</b></div>'};
+const cp_cpTask=(t,mine)=>{const act=!mine||t.done?'':t.needFile?`<label class="cup">Файл<input type="file" data-cpup="${esc(t.id)}"></label>`:`<button class="cup" data-cpdone="${esc(t.id)}">Готово</button>`;return `<div class="task${t.done?' done':cp_isHot(t)?' chot':''}" data-tid="${esc(t.id)}">${cp_dateBox(t.due)}<div class="tt"><b>${esc(t.title)}</b><div class="cst">${esc(cp_taskSt(t))}</div></div>${act}</div>`};
+const cp_backBtn=(to,title)=>`<button class="back" data-cpgo="${to}"><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Назад</button><div class="t1">${title}</div>`;
+const cp_vendRow=(w,l)=>{const V=S.items.find(x=>x.id===l.vid)||{};const tot=l.cat==='Площадки'?cp_vTotal(w,l):lineTotal(l);return `<div class="vend">${cp_avBox(l.name,V.photo)}<div class="tt"><small>${esc(l.cat==='Площадки'?'Площадка':l.cat)}</small><b>${esc(l.name)}</b><div class="price">${tot?fmt(tot)+' $':'—'} <span class="chip ${l.status==='ok'?'ok':'wait'}">${l.status==='ok'?'Договорились':'Предбронь'}</span></div></div></div>`};
+function cpView(){
+  const w=CP.w,t=CP.t;const d=daysTo(w.date);const V=cp_venueLine(w),G=guestsOf(w);
+  const pt=cp_pairTasks(w),open_=pt.filter(x=>!x.done).sort(tsort),done=pt.filter(x=>x.done);
+  const allT=(w.tasks||[]).filter(x=>x.who==='pair'||x.who==='us'),allOpen=allT.filter(x=>!x.done).sort(tsort),allDone=allT.filter(x=>x.done);
+  const vends=(w.lines||[]).filter(l=>!l.extraOf);const T=totals(w)['$'];
+  if(t==='home'){
+    const dd=cp_pd(w.date);const p=d!=null&&d>=0?Math.max(4,Math.min(100,Math.round(100-d/365*100))):100;
+    const nx=allOpen[0];
+    const meets=(w.meetings||[]).filter(m=>{const x=daysTo(m.date);return x!=null&&x>=0}).sort((a,b)=>(a.date+(a.time||''))<(b.date+(b.time||''))?-1:1).slice(0,3);
+    return `<img class="logo" src="logo.png" alt="TOYMA-TOY">
+    <div class="names">${esc(w.names).replace(/\s+и\s+/,'<br>и ')}</div>
+    <div class="pills">${w.date?`<span class="pill">${cp_ddot(w.date)}</span>`:''}${V?`<span class="pill">${esc(V.name)}</span>`:''}${G?`<span class="pill">${G} ${cp_plural(G,'гость','гостя','гостей')}</span>`:''}</div>
+    ${d!=null&&d>0?`<div class="h2">До свадьбы</div><div class="dark cd"><div class="ring" style="--p:${p}"><div><div><b>${d}</b><small>${cp_plural(d,'день','дня','дней')}</small></div></div></div><div><div class="lbl">${dd.toLocaleDateString('ru-RU',{weekday:'long'}).replace(/^./,c=>c.toUpperCase())}</div><div class="cbig">${esc(dstr(w.date).replace(/\s*г\.?$/,''))}</div><div class="sm">${cp_ymd(w.date)}</div></div></div>`:d===0?`<div class="h2">Сегодня</div><div class="dark cd"><div class="ring" style="--p:100"><div><div><b>♡</b><small>ваш день</small></div></div></div><div><div class="cbig">Сегодня ваша свадьба</div><div class="sm">Мы рядом весь день</div></div></div>`:''}
+    <div class="h2">Ближайшая задача</div>
+    <div class="card">${nx?`<div class="need"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></div><div style="min-width:0"><b>${esc(nx.title)}</b><small class="${cp_isHot(nx)?'chot':''}">${esc(cp_taskSt(nx))}</small></div></div><button class="btn2" data-cpgo="tasks">Открыть задачи</button>`:'<div class="empty">Пока задач нет</div>'}</div>
+    <div class="h2">Ближайшие встречи</div>
+    <div class="card">${meets.length?meets.map(m=>{const x=cp_pd(m.date);return `<div class="meet"><div class="date"><b>${x.getDate()}</b><small>${cp_MON[x.getMonth()]}</small></div><div class="tt"><b>${esc(m.title)}</b><small>${[m.time,m.place].filter(Boolean).map(esc).join(' · ')}</small></div></div>`}).join(''):'<div class="empty">Ближайших встреч пока нет</div>'}</div>`}
+  if(t==='tasks'){return `<div class="t1">Задачи</div>
+    ${allOpen.length?allOpen.map(x=>cp_cpTask(x,x.who==='pair')).join(''):'<div class="card"><div class="empty">Пока задач нет</div></div>'}
+    <button class="more" data-cpgo="done">Сделано<span><small class="dn">${allDone.length}</small>${cp_CH}</span></button>`}
+  if(t==='done'){const list=allDone.slice().sort((a,b)=>(a.due||'')<(b.due||'')?1:-1);
+    return cp_backBtn('tasks','Сделано')+(list.length?list.map(x=>cp_cpTask(x,false)).join(''):'<div class="card"><div class="empty">Здесь появятся выполненные задачи</div></div>')}
+  if(t==='wed'){const p=T.sum?Math.round(T.paid/T.sum*100):0;const tm=(w.timing||[]).length;
+    return `<div class="t1">Свадьба</div>
+    <div class="card est"><div class="ring2" style="--p:${p}"><div><div><b>${p}%</b><small>оплачено</small></div></div></div><div style="flex:1;min-width:0"><div class="lbl">Смета</div><div class="csum">${fmt(T.sum)} $</div><div class="ckv"><span>Оплачено</span>${fmt(T.paid)} $</div><div class="ckv"><span>Осталось</span>${fmt(T.sum-T.paid)} $</div></div></div>
+    <div class="h2">Подрядчики</div>
+    <div class="card">${vends.length?vends.slice(0,3).map(l=>cp_vendRow(w,l)).join('')+(vends.length>3?`<button class="link" data-cpgo="vendors">Все подрядчики · ${vends.length} ${cp_CH}</button>`:''):'<div class="empty">Подрядчиков пока нет</div>'}</div>
+    <button class="more" data-cpgo="timing">Тайминг дня<span><small>${tm?tm+' '+cp_plural(tm,'пункт','пункта','пунктов'):'пока пусто'}</small>${cp_CH}</span></button>`}
+  if(t==='vendors')return cp_backBtn('wed','Подрядчики')+`<div class="card">${vends.map(l=>cp_vendRow(w,l)).join('')}</div>`;
+  if(t==='timing'){const tm=(w.timing||[]).slice().sort((a,b)=>a.time<b.time?-1:1);
+    return cp_backBtn('wed','Тайминг дня')+`<div class="card">${tm.length?tm.map(x=>`<div class="tm"><div class="ctmt">${esc(x.time)}</div><div class="tmx"><b>${esc(x.title)}</b>${x.note?`<small>${esc(x.note)}</small>`:''}</div></div>`).join(''):'<div class="empty">Тайминг появится ближе к свадьбе</div>'}</div>`}
+  if(t==='acc'){const nm=cp_firstOf(w.names,CP.side);const ph=CP.side==='b'?w.phoneB:w.phoneG;
+    const tgI='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 4 3 11l6 2.5L11.5 20l3.5-4.5L19.5 19z"/><path d="m9 13.5 6.5-5"/></svg>';
+    const phI='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>';
+    const team=mgrs(w).map(n=>{const m=member(n);const dg=(m.phone||'').replace(/\D/g,'');return `<div class="team">${cp_avBox(n,m.photo)}<div class="tt"><b>${esc(n)}</b><small>${m.role==='owner'?'Организатор':'Менеджер'}</small></div><span class="btns">${dg?`<button class="call tg" data-cptg="${dg}" aria-label="Написать в Telegram">${tgI}</button><a class="call" href="tel:+${dg}" aria-label="Позвонить">${phI}</a>`:''}</span></div>`}).join('');
+    return `<div class="acc"><div style="min-width:0"><div class="names">${esc(nm)}</div><div class="pills"><span class="pill">${CP.side==='b'?'Невеста':'Жених'}</span></div></div>${cp_avBox(nm,S.tgPhoto,'me')}</div>
+    <div class="card" style="margin-top:16px"><div class="ctwo"><div><small>Свадьба</small><b>${esc(dstr(w.date).replace(/\s*г\.?$/,''))}</b></div><div><small>Телефон</small><b>${esc(fmtPhone(ph||"")||"—")}</b></div></div></div>
+    <div class="h2">Ваша команда</div><div class="card">${team}</div><div class="ver">ToymaToy</div>`}
+  return '';
+}
+const CP_PARENT={done:'tasks',vendors:'wed',timing:'wed'};
+function cpRender(keep){const b=document.querySelector('#cp .body');const sc=b.scrollTop;document.querySelector('#cp .in').innerHTML=cpView();const p=CP_PARENT[CP.t]||CP.t;document.querySelectorAll('#cp .nav button').forEach(x=>x.classList.toggle('on',x.dataset.cpt===p));b.scrollTop=keep?sc:0}
+function cpFinish(row,then){row.classList.add('strike');const u=row.querySelector('.cup');if(u)u.textContent='✓';if(matchMedia('(prefers-reduced-motion:reduce)').matches)return then();setTimeout(()=>row.classList.add('gone'),700);setTimeout(then,1300)}
+function coupleApp(w,side){
+  CP.w=w;CP.side=side||'g';
+  const st=document.createElement('style');st.textContent=cpCss;document.head.appendChild(st);
+  document.body.classList.add('cp');
+  if(TGA){try{TGA.setHeaderColor('#edf1ef');TGA.setBackgroundColor('#5d7770');TGA.setBottomBarColor&&TGA.setBottomBarColor('#5d7770')}catch(e){}}
+  const root=document.createElement('div');root.id='cp';
+  const ic={home:'<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/>',tasks:'<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5M9 12.5l2 2 4-4"/>',wed:'<circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M7.5 6.5 9 4.5l1.5 2"/>',acc:'<circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20.5c.7-3.6 3.6-5.8 7.2-5.8s6.5 2.2 7.2 5.8"/>'};
+  const lb={home:'Главная',tasks:'Задачи',wed:'Свадьба',acc:'Аккаунт'};
+  root.innerHTML=`<div class="body"><div class="in"></div></div><nav class="nav">${Object.keys(lb).map(k=>`<button data-cpt="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>${lb[k]}</button>`).join('')}</nav>`;
+  document.body.appendChild(root);
+  root.addEventListener('click',e=>{
+    const n=e.target.closest('[data-cpt]');if(n){CP.t=n.dataset.cpt;cpRender();return}
+    const g=e.target.closest('[data-cpgo]');if(g){CP.t=g.dataset.cpgo;cpRender();return}
+    const f=e.target.closest('[data-cptf]');if(f){CP.tf=f.dataset.cptf;cpRender(true);return}
+    const tg=e.target.closest('[data-cptg]');if(tg){const u='https://t.me/+'+tg.dataset.cptg;try{TGA&&TGA.openTelegramLink?TGA.openTelegramLink(u):window.open(u)}catch(er){location.href=u}return}
+    const dn=e.target.closest('[data-cpdone]');if(dn){const T=(w.tasks||[]).find(x=>x.id===dn.dataset.cpdone);if(!T||T.done)return;T.done=true;T.doneBy='пара';call('task',{wid:w.id,tid:T.id}).catch(er=>toast('Не сохранилось: '+er.message));cpFinish(dn.closest('.task'),()=>cpRender(true));return}
+  });
+  root.addEventListener('change',async e=>{const id=e.target.dataset&&e.target.dataset.cpup;if(!id)return;const f=e.target.files[0];if(!f)return;const T=(w.tasks||[]).find(x=>x.id===id);let url='';try{url=await upFile(f)}catch(er){toast('Файл не загрузился: '+er.message);return}T.file=f.name;T.fileUrl=url;T.done=true;T.doneBy='пара';call('task',{wid:w.id,tid:T.id,file:f.name,fileUrl:url}).catch(er=>toast('Не сохранилось: '+er.message));cpFinish(e.target.closest('.task'),()=>cpRender(true))});
+  cpRender();
+}
+
 const shell=(html)=>{document.body.classList.add('solo');$('panel').innerHTML=`<div style="padding:16px">${html}</div>`;$('sheet').classList.add('on')};
 const clean=()=>{$('panel').querySelectorAll(':scope>.bar,:scope>.calc,:scope>.tg,:scope>p.calc').forEach(x=>x.remove())};
 const embed=()=>{document.body.classList.add('solo');clean();new MutationObserver(clean).observe($('panel'),{childList:true})};
@@ -747,7 +938,7 @@ const start=async()=>{
   let st;try{st=await call('state')}catch(e){shell(`<div class="empty" style="margin-top:30vh;text-align:center">Не удалось загрузить кабинет. Закройте и откройте снова.<br><small>${esc(e.message)}</small></div>`);return}
   S.mode=st.role;S.tgPhoto=(TGA.initDataUnsafe&&TGA.initDataUnsafe.user&&TGA.initDataUnsafe.user.photo_url)||'';
   if(st.role==='team'){S.team=st.team.slice().sort((x,y)=>(y.name===(st.me&&st.me.name))-(x.name===(st.me&&st.me.name))||(y.role==='owner')-(x.role==='owner'));S.items=st.items;S.weddings=st.weddings;S.meName=st.me&&st.me.name;remember('vendor',S.items);remember('wedding',S.weddings);remember('team',S.team);READY=true;{const me=S.team.find(t=>t.name===S.meName);if(me&&S.tgPhoto&&(!me.photo||me.photoAuto)&&me.photo!==S.tgPhoto){me.photo=S.tgPhoto;me.photoAuto=true}}render();return}
-  if(st.role==='couple'){S.team=st.team.map(t=>Object.assign({first:t.name},t));S.items=st.items;S.weddings=[st.wedding];preview(st.wedding.id);embed();return}
+  if(st.role==='couple'){S.team=st.team.map(t=>Object.assign({first:t.name},t));S.items=st.items;S.weddings=[st.wedding];coupleApp(st.wedding,st.side);return}
   if(st.role==='vendor'){S.team=st.team.map(t=>Object.assign({first:t.name},t));S.items=[st.me];S.weddings=st.weddings;vprev(st.me.id);embed();return}
   if(st.role==='nophone'){shell('<div class="empty" style="margin-top:30vh;text-align:center">Сначала поделитесь номером в чате с ботом, потом откройте кабинет снова.</div>');return}
   shell(`<div class="empty" style="margin-top:30vh;text-align:center">Вас пока нет в базе. Напишите нам${st.owner?': '+esc(st.owner):''}</div>`);

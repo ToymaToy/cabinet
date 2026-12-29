@@ -147,7 +147,8 @@ async function stateFor(r: Awaited<ReturnType<typeof rolesFor>>) {
     const w = r.couple[0].data;
     const vids = [...new Set((w.lines || []).map((l: any) => l.vid).filter(Boolean))];
     const { data: vs } = vids.length ? await db.from("vendors").select("data").in("id", vids) : { data: [] as any[] };
-    return { role: "couple", wedding: w, items: (vs ?? []).map((x: any) => PUBLIC_V(x.data)), team: teamAll.filter((t) => (w.managers || []).includes(t.name)).map(teamPublic) };
+    const side = normPhone(w.phoneB || "") === r.phone ? "b" : "g";
+    return { role: "couple", side, wedding: w, items: (vs ?? []).map((x: any) => PUBLIC_V(x.data)), team: teamAll.filter((t) => (w.managers || []).includes(t.name)).map(teamPublic) };
   }
   if (r.vendor) {
     const vid = r.vendor.id;
@@ -240,6 +241,12 @@ async function api(body: any) {
     t.done = body.done !== false;
     if (body.file) { t.file = body.file; t.fileUrl = body.fileUrl || ""; }
     await db.from("weddings").update({ data: w, updated_at: new Date().toISOString() }).eq("id", row.id);
+    if (t.done) {
+      const text = `${w.names}: ${body.file ? "загрузили файл" : "выполнили задачу"} «${t.title}»${body.file ? `\n${body.file}${t.fileUrl ? "\n" + t.fileUrl : ""}` : ""}`;
+      const { data: team } = await db.from("team").select("phone,data");
+      const targets = (team ?? []).filter((x) => x.data?.role === "owner" || (w.managers || []).includes(x.data?.name)).map((x) => x.phone);
+      for (const u of await tgIdsForPhones(targets)) await tg("sendMessage", { chat_id: u.tg_id, text });
+    }
     return json({ ok: true });
   }
   if (r.vendor && op === "arrive") {
