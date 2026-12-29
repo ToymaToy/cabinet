@@ -156,13 +156,18 @@ async function stateFor(r: Awaited<ReturnType<typeof rolesFor>>) {
     const mine = (ws ?? []).map((x) => x.data).filter((w) => !w.cancelled && (w.lines || []).some((l: any) => l.vid === vid && l.status === "ok"));
     const weddings = mine.map((w) => {
       const venue = (w.lines || []).find((l: any) => l.cat === "Площадки" && l.status === "ok");
+      const own = (w.lines || []).find((l: any) => l.vid === vid && l.status === "ok") || {};
+      const vl = (w.lines || []).find((l: any) => l.cat === "Площадки" && l.mode === "person" && !l.extraOf);
       return {
+        arrive: own.arrive || "", arriveNote: own.arriveNote || "", guests: vl?.qty || 0,
+        vtasks: (w.tasks || []).filter((t: any) => t.who === "v:" + vid).map((t: any) => ({ id: t.id, title: t.title, due: t.due || "", done: !!t.done })),
+        vmeet: (w.meetings || []).filter((m: any) => m.with === vid).map((m: any) => ({ id: m.id, title: m.title, date: m.date, time: m.time || "", place: m.place || "" })),
         id: w.id, names: w.names, date: w.date, timing: w.timing || [], vfile: w.vfile || "", vfileUrl: w.vfileUrl || "", managers: w.managers || [],
         lines: venue ? [{ cat: "Площадки", status: "ok", name: venue.name, vid: venue.vid }] .concat([{ vid, status: "ok", cat: r.vendor!.data.cat, name: r.vendor!.data.name }]) : [{ vid, status: "ok", cat: r.vendor!.data.cat, name: r.vendor!.data.name }],
         arr: w.arr && w.arr[vid] ? { [vid]: w.arr[vid] } : {},
       };
     });
-    return { role: "vendor", me: { ...PUBLIC_V(r.vendor.data), sex: r.vendor.data.sex || "m", joined: true }, weddings, team: teamAll.filter((t) => mine.some((w) => (w.managers || []).includes(t.name))).map(teamPublic) };
+    return { role: "vendor", me: { ...PUBLIC_V(r.vendor.data), phone: r.vendor.data.phone || "", sex: r.vendor.data.sex || "m", joined: true }, weddings, team: teamAll.map(teamPublic) };
   }
   return { role: "none", owner: await ownerContact() };
 }
@@ -226,7 +231,7 @@ async function api(body: any) {
   const op = body.op;
   if (op === "state") return json(await stateFor(r));
   if (op === "upload") {
-    if (!r.team && !r.couple.length) return json({ error: "forbidden" }, 403);
+    if (!r.team && !r.couple.length && !r.vendor) return json({ error: "forbidden" }, 403);
     return json({ url: await upload(body.name, body.b64, body.type) });
   }
   if (r.team) {
@@ -247,6 +252,26 @@ async function api(body: any) {
       const targets = (team ?? []).filter((x) => x.data?.role === "owner" || (w.managers || []).includes(x.data?.name)).map((x) => x.phone);
       for (const u of await tgIdsForPhones(targets)) await tg("sendMessage", { chat_id: u.tg_id, text });
     }
+    return json({ ok: true });
+  }
+  if (r.vendor && op === "vphoto") {
+    const url = String(body.url || "");
+    if (url && !url.startsWith(Deno.env.get("SUPABASE_URL") + "/storage/")) return json({ error: "bad url" }, 400);
+    const data = { ...r.vendor.data, photo: url };
+    await db.from("vendors").update({ data, updated_at: new Date().toISOString() }).eq("id", r.vendor.id);
+    return json({ ok: true });
+  }
+  if (r.vendor && op === "vtask") {
+    const { data: row } = await db.from("weddings").select("data").eq("id", body.wid).maybeSingle();
+    const w = row?.data;
+    const t = w && (w.tasks || []).find((x: any) => x.id === body.tid && x.who === "v:" + r.vendor!.id);
+    if (!t) return json({ error: "no task" }, 404);
+    t.done = true;
+    await db.from("weddings").update({ data: w, updated_at: new Date().toISOString() }).eq("id", body.wid);
+    const text = `${r.vendor.data.name} (${w.names}): выполнил задачу «${t.title}»`;
+    const { data: team } = await db.from("team").select("phone,data");
+    const targets = (team ?? []).filter((x) => x.data?.role === "owner" || (w.managers || []).includes(x.data?.name)).map((x) => x.phone);
+    for (const u of await tgIdsForPhones(targets)) await tg("sendMessage", { chat_id: u.tg_id, text });
     return json({ ok: true });
   }
   if (r.vendor && op === "arrive") {
