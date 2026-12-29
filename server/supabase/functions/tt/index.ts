@@ -190,6 +190,52 @@ async function notifyConfirmed(prev: any, next: any) {
   }
 }
 
+
+const plural = (n: number, a: string, b: string, c: string) => { const x = n % 10, y = n % 100; return x === 1 && y !== 11 ? a : x >= 2 && x <= 4 && (y < 10 || y >= 20) ? b : c; };
+async function sendTo(phones: string[], text: string) {
+  for (const u of await tgIdsForPhones(phones)) await tg("sendMessage", { chat_id: u.tg_id, text, reply_markup: openBtn() });
+}
+// новые встречи, утверждённые подрядчики, файл для подрядчиков
+async function notifyChanges(prev: any, next: any) {
+  if (next.cancelled) return;
+  const couple = [next.phoneG, next.phoneB].filter(Boolean);
+  const lines = next.lines || [];
+  const vName = (vid: string) => (lines.find((l: any) => l.vid === vid) || {}).name || "подрядчиком";
+  const today = todayTashkent();
+  // встречи
+  const oldM = new Set((prev?.meetings || []).map((m: any) => m.id));
+  const newM = (next.meetings || []).filter((m: any) => !oldM.has(m.id) && m.date && m.date >= today);
+  if (newM.length) {
+    const vids = [...new Set(newM.map((m: any) => m.with).filter((x: any) => x && x !== "pair"))] as string[];
+    const { data: vs } = vids.length ? await db.from("vendors").select("id,phone").in("id", vids) : { data: [] as any[] };
+    for (const m of newM) {
+      const when = [dstr(m.date), m.time].filter(Boolean).join(", ");
+      const where = m.place ? `\nГде: ${m.place}` : "";
+      const withV = m.with && m.with !== "pair";
+      await sendTo(couple, `Новая встреча: ${m.title}\n${when}${where}${withV ? `\nВместе с: ${vName(m.with)}` : ""}`);
+      if (withV) {
+        const v = (vs ?? []).find((x: any) => x.id === m.with);
+        if (v?.phone) await sendTo([v.phone], `Новая встреча по свадьбе ${next.names}: ${m.title}\n${when}${where}`);
+      }
+    }
+  }
+  // утверждённые подрядчики для пары
+  const was = new Set((prev?.lines || []).filter((l: any) => l.status === "ok").map((l: any) => l.vid || l.id));
+  const fresh = lines.filter((l: any) => l.status === "ok" && !l.extraOf && !was.has(l.vid || l.id));
+  if (fresh.length) {
+    const list = fresh.map((l: any) => `${l.name}${l.cat ? " (" + l.cat + ")" : ""}`).join("\n");
+    await sendTo(couple, fresh.length > 1 ? `Подтвердили подрядчиков:\n${list}` : `Подтвердили подрядчика: ${list}`);
+  }
+  // файл для подрядчиков
+  if (next.vfileUrl && next.vfileUrl !== prev?.vfileUrl) {
+    const vids = lines.filter((l: any) => l.status === "ok" && l.vid && l.cat !== "Площадки").map((l: any) => l.vid);
+    if (vids.length) {
+      const { data: vs } = await db.from("vendors").select("phone").in("id", vids);
+      await sendTo((vs ?? []).map((v: any) => v.phone), `Файл с деталями свадьбы ${next.names} уже в кабинете.`);
+    }
+  }
+}
+
 async function put(kind: string, item: any) {
   if (!item?.id) throw new Error("no id");
   if (kind === "team") {
@@ -209,6 +255,7 @@ async function put(kind: string, item: any) {
     });
     if (error) throw error;
     await notifyConfirmed(prev?.data, item);
+    await notifyChanges(prev?.data, item).catch(() => {});
   } else throw new Error("bad kind");
 }
 async function del(kind: string, id: string) {
@@ -334,6 +381,19 @@ async function cron() {
       await db.from("sent_log").insert({ key });
       sent++;
     }
+  }
+  // годовщина
+  const md = today.slice(5), yr = +today.slice(0, 4);
+  const { data: all } = await db.from("weddings").select("data,date");
+  for (const row of (all ?? []).filter((x: any) => String(x.date || "").slice(5) === md)) {
+    const w = row.data; if (!w || w.cancelled || !w.date) continue;
+    const n = yr - +String(w.date).slice(0, 4); if (n < 1) continue;
+    const key = `anniv:${w.id}:${yr}`;
+    const { data: done } = await db.from("sent_log").select("key").eq("key", key).maybeSingle();
+    if (done) continue;
+    await sendTo([w.phoneG, w.phoneB].filter(Boolean), `${w.names}, с годовщиной свадьбы! 🤍\n\nУже ${n} ${plural(n, "год", "года", "лет")} вместе. Пусть дальше будет только теплее.\n\nКоманда ToymaToy`);
+    await db.from("sent_log").insert({ key });
+    sent++;
   }
   return { today, sent };
 }
