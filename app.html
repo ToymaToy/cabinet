@@ -182,7 +182,7 @@ body:has(.sheet.on) .tabs,body:has(.crop) .tabs,body:has(.sheet.on) .add{display
 <div class="list" id="list"></div>
 </section>
 </div>
-<button class="add" id="addBtn">+ Добавить</button>
+<button class="add" id="addBtn" aria-label="Добавить"></button>
 
 <style>
 .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:10}
@@ -271,6 +271,16 @@ body.org .tabs{background:rgba(255,255,255,.72);border:1px solid rgba(255,255,25
 body.org .tabs button{color:#4d605a}
 body.org .tabs button[aria-selected=true]{color:#fff;background:linear-gradient(160deg,#28493f,#16302a);box-shadow:none}
 body.org .add{background:var(--acc);color:#fff;box-shadow:0 8px 20px rgba(20,40,35,.25)}
+body.org .add{padding:0;line-height:0}
+body.org .add::before{display:block;margin:auto}
+body.org .wc{padding:12px 14px;min-height:72px}
+body.org .wc b{font-size:16px;font-weight:600}
+body.org .wc .meta,body.org .wc .mgr,body.org .wc .tot{font-size:12px}
+body.org .wc .days strong{font-size:22px;line-height:1.1}
+body.org .wc .days span{font-size:11px}
+body.org .item{padding:12px 14px}
+body.org .item small,body.org .item .pr{font-size:12px}
+body.org .item .ph{width:52px;height:52px;flex:none}
 body.org .sheet{background:rgba(20,35,30,.45)}
 body.org .panel{background:linear-gradient(180deg,#f1f4f2 0%,#dfe7e4 100%);border:1px solid rgba(255,255,255,.8)}
 body.org .panel .grp,body.org .panel .item,body.org .panel .tbox{background:rgba(255,255,255,.7)}
