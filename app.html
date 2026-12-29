@@ -152,7 +152,8 @@ body:has(.sheet.on) .tabs,body:has(.crop) .tabs,body:has(.sheet.on) .add{display
 <section id="viewP">
 <button class="prof" id="prof" aria-label="Изменить профиль"></button>
 <div class="menu"><button id="goV"><span>База подрядчиков</span><span id="vcount" class="mc"></span></button><button id="goH" style="border-top:1px solid var(--line)"><span>Проведённые проекты</span><span id="hcount" class="mc"></span></button><button id="goC" style="border-top:1px solid var(--line)"><span>Команда</span><span id="ccount" class="mc"></span></button></div>
-<p class="note">Сюда потом добавим другие разделы.</p>
+<div class="menu" style="margin-top:14px"><button data-as="couple"><span>Посмотреть как пара</span><span class="mc">›</span></button><button data-as="vendor" style="border-top:1px solid var(--line)"><span>Посмотреть как подрядчик</span><span class="mc">›</span></button></div>
+<p class="note">Так вы видите кабинет глазами пары или подрядчика, если ваш номер добавлен как пара или подрядчик.</p>
 </section>
 <section id="viewC">
 <button class="back" id="backC">‹ Профиль</button>
@@ -666,6 +667,7 @@ $('goV').addEventListener('click',()=>{S.view='v';render()});
 $('goH').addEventListener('click',()=>{S.view='h';render()});
 $('prof').addEventListener('click',()=>cform(0));
 $('goC').addEventListener('click',()=>{S.view='c';render()});
+$('viewP').addEventListener('click',e=>{const b=e.target.closest('[data-as]');if(b)location.href=location.pathname+'?as='+b.dataset.as+location.hash});
 $('backC').addEventListener('click',()=>{S.view='p';render()});
 $('clist').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)cform(+b.dataset.c)});
 $('backH').addEventListener('click',()=>{S.view='p';render()});
@@ -764,6 +766,7 @@ $('sheet').addEventListener('submit',e=>{
 addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 
 // ===== Кабинет пары (новый вид) =====
+const AS_BACK=()=>new URLSearchParams(location.search).get('as')?`<a href="${location.pathname}${location.hash}" style="position:fixed;z-index:6;top:calc(8px + var(--tg-content-safe-area-inset-top,0px) + var(--tg-safe-area-inset-top,0px));right:12px;background:#16302a;color:#fff;font:700 12px Manrope,sans-serif;padding:8px 12px;border-radius:999px;text-decoration:none">← Мой кабинет</a>`:'';
 const CP={t:'home',w:null,side:'g'};
 const cpCss=`
 body.cp{background:#5d7770;color:#17241f;font:15px/1.4 Manrope,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -923,7 +926,7 @@ function coupleApp(w,side){
   const root=document.createElement('div');root.id='cp';
   const ic={home:'<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/>',tasks:'<path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5M9 12.5l2 2 4-4"/>',wed:'<circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M7.5 6.5 9 4.5l1.5 2"/>',acc:'<circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20.5c.7-3.6 3.6-5.8 7.2-5.8s6.5 2.2 7.2 5.8"/>'};
   const lb={home:'Главная',tasks:'Задачи',wed:'Свадьба',acc:'Аккаунт'};
-  root.innerHTML=`<div class="body"><div class="in"></div></div><nav class="nav">${Object.keys(lb).map(k=>`<button data-cpt="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>${lb[k]}</button>`).join('')}</nav>`;
+  root.innerHTML=`${AS_BACK()}<div class="body"><div class="in"></div></div><nav class="nav">${Object.keys(lb).map(k=>`<button data-cpt="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>${lb[k]}</button>`).join('')}</nav>`;
   document.body.appendChild(root);
   root.addEventListener('click',e=>{
     const n=e.target.closest('[data-cpt]');if(n){CP.t=n.dataset.cpt;cpRender();return}
@@ -1014,7 +1017,7 @@ function vendorApp(st){
   const root=document.createElement('div');root.id='cp';
   const ic={home:'<path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-6H9v6H5.5A1.5 1.5 0 0 1 4 19z"/>',weds:'<circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M7.5 6.5 9 4.5l1.5 2"/>',acc:'<circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20.5c.7-3.6 3.6-5.8 7.2-5.8s6.5 2.2 7.2 5.8"/>'};
   const lb={home:'Главная',weds:'Свадьбы',acc:'Аккаунт'};
-  root.innerHTML=`<div class="body"><div class="in"></div></div><nav class="nav">${Object.keys(lb).map(k=>`<button data-cpt="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>${lb[k]}</button>`).join('')}</nav>`;
+  root.innerHTML=`${AS_BACK()}<div class="body"><div class="in"></div></div><nav class="nav">${Object.keys(lb).map(k=>`<button data-cpt="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>${lb[k]}</button>`).join('')}</nav>`;
   document.body.appendChild(root);
   root.addEventListener('click',e=>{
     const n=e.target.closest('[data-cpt]');if(n){VP.t=n.dataset.cpt;vpRender();return}
@@ -1034,8 +1037,9 @@ const embed=()=>{document.body.classList.add('solo');clean();new MutationObserve
 const start=async()=>{
   if(TGA){TGA.ready();TGA.expand();try{TGA.setHeaderColor('#000000');TGA.setBackgroundColor('#000000')}catch(e){}}
   if(!TGA||!TGA.initData){shell('<div class="empty" style="margin-top:30vh;text-align:center">Кабинет ToymaToy открывается через Telegram-бота.</div>');return}
-  let st;try{st=await call('state')}catch(e){shell(`<div class="empty" style="margin-top:30vh;text-align:center">Не удалось загрузить кабинет. Закройте и откройте снова.<br><small>${esc(e.message)}</small></div>`);return}
+  const AS=new URLSearchParams(location.search).get('as');let st;try{st=await call('state',AS?{as:AS}:{})}catch(e){shell(`<div class="empty" style="margin-top:30vh;text-align:center">Не удалось загрузить кабинет. Закройте и откройте снова.<br><small>${esc(e.message)}</small></div>`);return}
   S.mode=st.role;S.tgPhoto=(TGA.initDataUnsafe&&TGA.initDataUnsafe.user&&TGA.initDataUnsafe.user.photo_url)||'';
+  if(AS&&st.role==='team'){shell(`<div class="empty" style="margin-top:30vh;text-align:center">Ваш номер пока не добавлен как ${AS==='couple'?'жених или невеста':'подрядчик'}.<br><br><a href="${location.pathname}${location.hash}" style="color:#fff">← Вернуться в мой кабинет</a></div>`);return}
   if(st.role==='team'){S.team=st.team.slice().sort((x,y)=>(y.name===(st.me&&st.me.name))-(x.name===(st.me&&st.me.name))||(y.role==='owner')-(x.role==='owner'));S.items=st.items;S.weddings=st.weddings;S.meName=st.me&&st.me.name;remember('vendor',S.items);remember('wedding',S.weddings);remember('team',S.team);READY=true;{const me=S.team.find(t=>t.name===S.meName);if(me&&S.tgPhoto&&(!me.photo||me.photoAuto)&&me.photo!==S.tgPhoto){me.photo=S.tgPhoto;me.photoAuto=true}}render();return}
   if(st.role==='couple'){S.team=st.team.map(t=>Object.assign({first:t.name},t));S.items=st.items;S.weddings=[st.wedding];coupleApp(st.wedding,st.side);return}
   if(st.role==='vendor'){S.team=st.team.map(t=>Object.assign({first:t.name},t));S.items=[st.me];S.weddings=st.weddings;vendorApp(st);return}

@@ -128,8 +128,8 @@ async function verifyInit(initData: string) {
 const PUBLIC_V = (v: any) => ({ id: v.id, cat: v.cat, name: v.name, photo: v.photo || "", ig: v.ig || "", about: v.about || "" });
 const teamPublic = (t: any) => ({ name: t.name, last: t.last || "", phone: t.phone || "", photo: t.photo || "", role: t.role });
 
-async function stateFor(r: Awaited<ReturnType<typeof rolesFor>>) {
-  if (r.team) {
+async function stateFor(r: Awaited<ReturnType<typeof rolesFor>>, as = "") {
+  if (r.team && !(as === "couple" && r.couple.length) && !(as === "vendor" && r.vendor)) {
     const [{ data: team }, { data: vendors }, { data: weddings }, { data: tgu }] = await Promise.all([
       db.from("team").select("data"), db.from("vendors").select("data,phone"), db.from("weddings").select("data"), db.from("tg_users").select("phone"),
     ]);
@@ -143,7 +143,7 @@ async function stateFor(r: Awaited<ReturnType<typeof rolesFor>>) {
   }
   const { data: team } = await db.from("team").select("data");
   const teamAll = (team ?? []).map((x) => x.data);
-  if (r.couple.length) {
+  if (r.couple.length && as !== "vendor") {
     const w = r.couple[0].data;
     const vids = [...new Set((w.lines || []).map((l: any) => l.vid).filter(Boolean))];
     const { data: vs } = vids.length ? await db.from("vendors").select("data").in("id", vids) : { data: [] as any[] };
@@ -229,7 +229,7 @@ async function api(body: any) {
   if (!tu) return json({ role: "nophone" });
   const r = await rolesFor(tu.phone);
   const op = body.op;
-  if (op === "state") return json(await stateFor(r));
+  if (op === "state") return json(await stateFor(r, r.team ? String(body.as || "") : ""));
   if (op === "upload") {
     if (!r.team && !r.couple.length && !r.vendor) return json({ error: "forbidden" }, 403);
     return json({ url: await upload(body.name, body.b64, body.type) });
