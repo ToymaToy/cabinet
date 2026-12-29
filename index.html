@@ -400,7 +400,7 @@ function hot(){
     <div class="gb"><div><div class="gin">${open.map(t=>trow(t,w,t.who==='pair'?'задача пары':'')).join('')}</div></div></div></div>`}).join(''):'<div class="empty" style="padding:16px 0">Открытых задач нет</div>';
   $('later').innerHTML='';
 }
-function profHead(){const m=S.team[0];$('prof').innerHTML=`${ava(m,72)}<span><b>${esc(m.name)}</b><small>Владелец${m.phone?' · '+esc(m.phone):''}</small><span class="edit">Изменить профиль</span></span>`}
+function profHead(){const m=S.team[0];$('prof').innerHTML=`${ava(m,72)}<span><b>${esc(m.name)}</b><small>${m.role==='owner'?'Владелец':'Менеджер'}${m.phone?' · '+esc(m.phone):''}</small><span class="edit">Изменить профиль</span></span>`}
 function clist(){profHead();$('clist').innerHTML=S.team.map((m,i)=>`<button data-c="${i}"${i?' style="border-top:1px solid var(--line)"':''}><span style="display:flex;align-items:center;gap:12px">${ava(m,36)}<span>${esc(m.name)}<small style="display:block;color:var(--mut);font-size:12px">${i===0?'Владелец':'Менеджер'}${m.phone?' · '+esc(m.phone):''}</small></span></span></button>`).join('')}
 let cphoto=null;
 function cform(i){const m=S.team[i]||{first:'',last:'',phone:'',photo:''};cphoto=m.photo||'';
@@ -682,7 +682,7 @@ const start=async()=>{
   if(!TGA||!TGA.initData){shell('<div class="empty" style="margin-top:30vh;text-align:center">Кабинет ToymaToy открывается через Telegram-бота.</div>');return}
   let st;try{st=await call('state')}catch(e){shell(`<div class="empty" style="margin-top:30vh;text-align:center">Не удалось загрузить кабинет. Закройте и откройте снова.<br><small>${esc(e.message)}</small></div>`);return}
   S.mode=st.role;S.tgPhoto=(TGA.initDataUnsafe&&TGA.initDataUnsafe.user&&TGA.initDataUnsafe.user.photo_url)||'';
-  if(st.role==='team'){S.team=st.team;S.items=st.items;S.weddings=st.weddings;S.meName=st.me&&st.me.name;remember('vendor',S.items);remember('wedding',S.weddings);remember('team',S.team);READY=true;{const me=S.team.find(t=>t.name===S.meName);if(me&&S.tgPhoto&&(!me.photo||me.photoAuto)&&me.photo!==S.tgPhoto){me.photo=S.tgPhoto;me.photoAuto=true}}render();return}
+  if(st.role==='team'){S.team=st.team.slice().sort((x,y)=>(y.name===(st.me&&st.me.name))-(x.name===(st.me&&st.me.name))||(y.role==='owner')-(x.role==='owner'));S.items=st.items;S.weddings=st.weddings;S.meName=st.me&&st.me.name;remember('vendor',S.items);remember('wedding',S.weddings);remember('team',S.team);READY=true;{const me=S.team.find(t=>t.name===S.meName);if(me&&S.tgPhoto&&(!me.photo||me.photoAuto)&&me.photo!==S.tgPhoto){me.photo=S.tgPhoto;me.photoAuto=true}}render();return}
   if(st.role==='couple'){S.team=st.team.map(t=>Object.assign({first:t.name},t));S.items=st.items;S.weddings=[st.wedding];preview(st.wedding.id);embed();return}
   if(st.role==='vendor'){S.team=st.team.map(t=>Object.assign({first:t.name},t));S.items=[st.me];S.weddings=st.weddings;vprev(st.me.id);embed();return}
   if(st.role==='nophone'){shell('<div class="empty" style="margin-top:30vh;text-align:center">Сначала поделитесь номером в чате с ботом, потом откройте кабинет снова.</div>');return}
