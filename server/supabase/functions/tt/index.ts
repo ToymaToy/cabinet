@@ -376,7 +376,7 @@ async function cron() {
       if (done) continue;
       const ids = await tgIdsForPhones([v.phone]);
       if (!ids.length) continue;
-      const text = `${v.data.sex === "f" ? "Дорогая" : "Дорогой"} ${firstName(v.data.name)}, доброе утро ☺️\n\nСегодня свадьба: ${w.names}${venue ? ", " + venue.name : ""}. Ждём вас в оговорённое время и в хорошем настроении.\n\nТайминг и файл с деталями в кабинете. Когда приедете, нажмите «Я на месте». Если задерживаетесь, нажмите «Опаздываю».\n\nС уважением, команда ToymaToy`;
+      const text = `${v.data.sex === "f" ? "Дорогая" : "Дорогой"} ${firstName(v.data.name)}, доброе утро ☺️\n\nСегодня свадьба: ${w.names}${venue ? ", " + venue.name : ""}. Ждём вас в оговорённое время и в хорошем настроении.\n\nТайминг и файл с деталями в кабинете.\n\nС уважением, команда ToymaToy`;
       for (const u of ids) await tg("sendMessage", { chat_id: u.tg_id, text, reply_markup: openBtn() });
       await db.from("sent_log").insert({ key });
       sent++;
