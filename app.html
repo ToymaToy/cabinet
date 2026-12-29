@@ -869,7 +869,7 @@ function liquidNav(nav,isOn){if(!nav||nav._lq)return;nav._lq=1;nav.classList.add
  return sync}
 
 // ===== Схема зала и рассадка =====
-const PL_SZ={round:{w:1.8,h:1.8},long:{w:1.0,h:4.0},pres:{w:5,h:1.0},stage:{w:6,h:3},dance:{w:7,h:7},door:{w:1.8,h:.4}};
+const PL_SZ={round:{w:1.8,h:1.8},long:{w:1.0,h:4.0},pres:{w:3,h:1.0},stage:{w:6,h:3},dance:{w:7,h:7},door:{w:1.8,h:.4}};
 const PL_NAME={round:'Круглый стол',long:'Прямоугольный стол',pres:'Президиум',stage:'Сцена',dance:'Танцпол',door:'Вход'};
 const plIsT=e=>e.t==='round'||e.t==='long'||e.t==='pres';
 const plSeatT=e=>e.t==='round'||e.t==='long';
@@ -879,7 +879,7 @@ const plCopy=p=>JSON.parse(JSON.stringify(p||{w:20,l:30,els:[]}));
 const plStats=(p,seats)=>{const T=(p&&p.els||[]).filter(plSeatT);const tot=T.reduce((s,e)=>s+(e.seats||0),0);const f=T.reduce((s,e)=>s+((seats&&seats[e.id])||[]).filter(Boolean).length,0);return {n:T.length,tot,f}};
 function plChairs(e){const P=[];if(e.t==='round'){const n=e.seats||10,r=e.w/2+.28;for(let i=0;i<n;i++){const a=-Math.PI/2+i*2*Math.PI/n;P.push([Math.cos(a)*r,Math.sin(a)*r])}}
  if(e.t==='long'){const k=Math.ceil((e.seats||12)/2);for(let i=0;i<k;i++){const y=-e.h/2+e.h*(i+.5)/k;P.push([-e.w/2-.3,y]);if(P.length<e.seats)P.push([e.w/2+.3,y])}}
- if(e.t==='pres'){const k=e.seats||6;for(let i=0;i<k;i++)P.push([-e.w/2+e.w*(i+.5)/k,-e.h/2-.3])}return P}
+ if(e.t==='pres'){P.push([-.55,-e.h/2-.3],[.55,-e.h/2-.3])}return P}
 function plEl(e,S,cls,num,names){const pad=plIsT(e)?.5:0;const W=(e.w+pad*2)*S,H=(e.h+pad*2)*S;let inner='';
  if(e.t==='round')inner='<div class="pl-tb"></div>';
  if(e.t==='long'||e.t==='pres')inner=`<div class="pl-tb" style="left:${pad*S}px;top:${pad*S}px;width:${e.w*S}px;height:${e.h*S}px"></div>`;
@@ -919,7 +919,7 @@ const plCss=`
 let plCssOn=false;const plStyle=()=>{if(plCssOn)return;plCssOn=true;const st=document.createElement('style');st.textContent=plCss;document.head.appendChild(st)};
 function openPlanEditor(o){plStyle();const P=plCopy(o.plan);let sel=null,S=20,drag=null;
  const ov=document.createElement('div');ov.id='ped';
- const ic={pres:'<rect x="4" y="9" width="28" height="7" rx="2" fill="#f3eee4" stroke="#b9a88a"/><circle cx="11" cy="5" r="2.2" fill="#c9d5d1"/><circle cx="18" cy="5" r="2.2" fill="#c9d5d1"/><circle cx="25" cy="5" r="2.2" fill="#c9d5d1"/>',round:'<circle cx="18" cy="11" r="7" fill="#fff" stroke="#8aa098"/><circle cx="18" cy="2" r="2" fill="#c9d5d1"/><circle cx="27" cy="11" r="2" fill="#c9d5d1"/><circle cx="18" cy="20" r="2" fill="#c9d5d1"/><circle cx="9" cy="11" r="2" fill="#c9d5d1"/>',long:'<rect x="5" y="8" width="26" height="7" rx="2" fill="#fff" stroke="#8aa098"/><circle cx="11" cy="4" r="2" fill="#c9d5d1"/><circle cx="18" cy="4" r="2" fill="#c9d5d1"/><circle cx="25" cy="4" r="2" fill="#c9d5d1"/><circle cx="11" cy="19" r="2" fill="#c9d5d1"/><circle cx="18" cy="19" r="2" fill="#c9d5d1"/><circle cx="25" cy="19" r="2" fill="#c9d5d1"/>',stage:'<rect x="4" y="5" width="28" height="13" rx="2" fill="#d9e2de" stroke="#7d928b"/>',dance:'<rect x="8" y="2" width="20" height="18" rx="2" fill="#e8ecea" stroke="#7d928b" stroke-dasharray="3 2"/>',door:'<rect x="9" y="8" width="18" height="6" rx="1.5" fill="#1d3a33"/>'};
+ const ic={pres:'<rect x="4" y="9" width="28" height="7" rx="2" fill="#f3eee4" stroke="#b9a88a"/><circle cx="14" cy="5" r="2.2" fill="#c9d5d1"/><circle cx="22" cy="5" r="2.2" fill="#c9d5d1"/>',round:'<circle cx="18" cy="11" r="7" fill="#fff" stroke="#8aa098"/><circle cx="18" cy="2" r="2" fill="#c9d5d1"/><circle cx="27" cy="11" r="2" fill="#c9d5d1"/><circle cx="18" cy="20" r="2" fill="#c9d5d1"/><circle cx="9" cy="11" r="2" fill="#c9d5d1"/>',long:'<rect x="5" y="8" width="26" height="7" rx="2" fill="#fff" stroke="#8aa098"/><circle cx="11" cy="4" r="2" fill="#c9d5d1"/><circle cx="18" cy="4" r="2" fill="#c9d5d1"/><circle cx="25" cy="4" r="2" fill="#c9d5d1"/><circle cx="11" cy="19" r="2" fill="#c9d5d1"/><circle cx="18" cy="19" r="2" fill="#c9d5d1"/><circle cx="25" cy="19" r="2" fill="#c9d5d1"/>',stage:'<rect x="4" y="5" width="28" height="13" rx="2" fill="#d9e2de" stroke="#7d928b"/>',dance:'<rect x="8" y="2" width="20" height="18" rx="2" fill="#e8ecea" stroke="#7d928b" stroke-dasharray="3 2"/>',door:'<rect x="9" y="8" width="18" height="6" rx="1.5" fill="#1d3a33"/>'};
  ov.innerHTML=`<div class="pbar"><div><b>${esc(o.title||'Схема зала')}</b><small id="pst"></small></div><div class="sp"></div><span style="font-size:12.5px;color:#5d6f69">Зал, м</span><input type="number" id="pw" min="8" max="80" value="${P.w}"><span>×</span><input type="number" id="pl" min="8" max="100" value="${P.l}">
   ${o.canTpl?'<label class="tp"><input type="checkbox" id="ptpl"> Сделать шаблоном зала</label>':''}<button class="pb" id="pcx">Отмена</button><button class="pb pri" id="psv">Сохранить</button></div>
   <div class="ptools">${Object.keys(PL_NAME).map(k=>`<button data-add="${k}"><svg viewBox="0 0 36 22">${ic[k]}</svg>${PL_NAME[k].replace('Прямоугольный стол','Прямоугольный')}</button>`).join('')}</div>
@@ -928,11 +928,11 @@ function openPlanEditor(o){plStyle();const P=plCopy(o.plan);let sel=null,S=20,dr
  const draw=()=>{const cv=ov.querySelector('#pcv');S=Math.max(10,Math.min(28,Math.floor(Math.min((cv.clientWidth-32)/P.w,(cv.clientHeight-32)/P.l))));const h=ov.querySelector('#phl');h.style.width=P.w*S+'px';h.style.height=P.l*S+'px';h.style.backgroundSize=`${S}px ${S}px`;
   const N=plNum(P.els);h.innerHTML=plOrder(P.els).map(e=>plEl(e,S,sel===e.id?' sel':'',N[e.id],o.seats&&o.seats[e.id])).join('');const st=plStats(P,o.seats);ov.querySelector('#pst').textContent=`${st.n} столов · ${st.tot} мест`;props()};
  const props=()=>{const p=ov.querySelector('#ppr');const e=P.els.find(x=>x.id===sel);if(!e){p.innerHTML='Добавьте элемент кнопкой сверху и перетащите его. Нажмите на элемент, чтобы изменить.';return}
-  const N=plNum(P.els);const opts=e.t==='round'?[10,12]:e.t==='long'?[8,10,12,14,16,18,20,24]:e.t==='pres'?[2,4,6,8]:null;
+  const N=plNum(P.els);const opts=e.t==='round'?[10,12]:e.t==='long'?[8,10,12,14,16,18,20,24]:null;
   p.innerHTML=`<b>${PL_NAME[e.t]}${N[e.id]?' '+N[e.id]:''}</b>${opts?`<span>Мест</span><select id="pse">${opts.map(n=>`<option${e.seats==n?' selected':''}>${n}</option>`).join('')}</select>`:''}<button class="pb" data-pa="rot">Повернуть</button><button class="pb" data-pa="dup">Копия</button><button class="pb" data-pa="del">Удалить</button>`;
   const s=p.querySelector('#pse');if(s)s.onchange=()=>{e.seats=+s.value;if(e.t==='long')e.h=Math.max(2,Math.ceil(e.seats/2)*.65);if(e.t==='pres')e.w=Math.max(2,e.seats*.75);draw()}};
  const uid=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
- ov.addEventListener('click',ev=>{const a=ev.target.closest('[data-add]');if(a){const t=a.dataset.add;const k=P.els.length%6;const e=Object.assign({id:uid(),t,x:Math.min(P.w-1,2.5+k*2.6),y:Math.min(P.l-1,2.5+Math.floor(P.els.length/6)%8*2.8),rot:0},PL_SZ[t]);if(t==='round')e.seats=10;if(t==='long')e.seats=12;if(t==='pres')e.seats=6;P.els.push(e);sel=e.id;draw();return}
+ ov.addEventListener('click',ev=>{const a=ev.target.closest('[data-add]');if(a){const t=a.dataset.add;const k=P.els.length%6;const e=Object.assign({id:uid(),t,x:Math.min(P.w-1,2.5+k*2.6),y:Math.min(P.l-1,2.5+Math.floor(P.els.length/6)%8*2.8),rot:0},PL_SZ[t]);if(t==='round')e.seats=10;if(t==='long')e.seats=12;if(t==='pres'){e.seats=2;e.w=3}P.els.push(e);sel=e.id;draw();return}
   const pa=ev.target.closest('[data-pa]');if(pa){const e=P.els.find(x=>x.id===sel);if(!e)return;if(pa.dataset.pa==='rot')e.rot=((e.rot||0)+90)%180;if(pa.dataset.pa==='del'){P.els=P.els.filter(x=>x!==e);sel=null}if(pa.dataset.pa==='dup'){const c=Object.assign({},e,{id:uid(),x:Math.min(P.w-1,e.x+2.5)});P.els.push(c);sel=c.id}draw();return}
   if(ev.target.id==='pcx'){ov.remove();return}
   if(ev.target.id==='psv'){o.onSave(P,!!(ov.querySelector('#ptpl')&&ov.querySelector('#ptpl').checked));ov.remove();return}});
