@@ -20,12 +20,12 @@ button{cursor:pointer}
 </head>
 <body>
 <style>
-.wrap{max-width:640px;margin:0 auto;padding:18px 16px 110px}
+.wrap{max-width:640px;margin:0 auto;padding:18px 16px 170px}
 h1{font-size:30px;line-height:1.1;margin:18px 0 4px;font-weight:600}
 .sub{margin:0 0 14px;color:var(--mut);font-size:14px}
-.tabs{display:flex;gap:4px;margin-top:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
-.tabs button{flex:1;height:42px;border:0;border-radius:10px;background:none;font-weight:600;color:var(--mut)}
-.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;background:rgba(14,14,14,.92);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tabs button{flex:1;max-width:160px;display:flex;flex-direction:column;align-items:center;gap:3px;height:52px;justify-content:center;border:0;background:none;font-size:11px;font-weight:600;color:var(--mut);transition:color .15s}
+.tabs button[aria-selected=true]{color:var(--ink)}
 .wc{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
 .wc b{font-size:18px;font-weight:600}
 .wc .meta{color:var(--mut);font-size:13px;margin:2px 0 10px}
@@ -127,16 +127,16 @@ h1{font-size:30px;line-height:1.1;margin:18px 0 4px;font-weight:600}
 .item small{display:block;color:var(--mut);font-size:13px}
 .item .pr{color:var(--ink);font-size:13px;margin-top:2px}
 .empty{color:var(--mut);text-align:center;padding:40px 0}
-.add{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:20px;height:54px;padding:0 28px;border-radius:27px;border:0;background:var(--acc);color:#fff;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.add{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));height:50px;padding:0 26px;border-radius:25px;border:0;background:var(--acc);color:#fff;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .note{font-size:12px;color:var(--mut);margin-top:14px}
 </style>
 <div class="wrap">
 <header>
 <div class="brand"><img src="logo.png" alt="TOYMA-TOY" style="height:18px;width:auto;display:block;margin-bottom:3px">кабинет организатора</div>
-<div class="tabs" role="tablist"><button id="tabW" role="tab">Свадьбы</button><button id="tabT" role="tab">Задачи</button><button id="tabV" role="tab">Профиль</button></div>
+<nav class="tabs" role="tablist" aria-label="Разделы"><button id="tabW" role="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.8l2 2.2h7.2a2 2 0 0 1 2 2v7.8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg><span>Проекты</span></button><button id="tabT" role="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V10"/><path d="M8.5 9h4M8.5 12.5h5M8.5 16h3"/><path d="m16.5 3.8 2.7 2.7-5.4 5.4-3 .3.3-3z"/></svg><span>Задачи</span></button><button id="tabV" role="tab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20.5c.7-3.6 3.6-5.8 7.2-5.8s6.5 2.2 7.2 5.8"/></svg><span>Профиль</span></button></nav>
 </header>
 <section id="viewW">
-<h1>Свадьбы</h1>
+<h1>Проекты</h1>
 <div class="chips" id="wchips" style="margin:12px 0"></div>
 <div class="list" id="wlist"></div>
 </section>
@@ -148,7 +148,7 @@ h1{font-size:30px;line-height:1.1;margin:18px 0 4px;font-weight:600}
 </section>
 <section id="viewP">
 <button class="prof" id="prof" aria-label="Изменить профиль"></button>
-<div class="menu"><button id="goV"><span>База подрядчиков</span><span id="vcount" class="mc"></span></button><button id="goH" style="border-top:1px solid var(--line)"><span>Проведённые свадьбы</span><span id="hcount" class="mc"></span></button><button id="goC" style="border-top:1px solid var(--line)"><span>Команда</span><span id="ccount" class="mc"></span></button></div>
+<div class="menu"><button id="goV"><span>База подрядчиков</span><span id="vcount" class="mc"></span></button><button id="goH" style="border-top:1px solid var(--line)"><span>Проведённые проекты</span><span id="hcount" class="mc"></span></button><button id="goC" style="border-top:1px solid var(--line)"><span>Команда</span><span id="ccount" class="mc"></span></button></div>
 <p class="note">Сюда потом добавим другие разделы.</p>
 </section>
 <section id="viewC">
@@ -160,7 +160,7 @@ h1{font-size:30px;line-height:1.1;margin:18px 0 4px;font-weight:600}
 </section>
 <section id="viewH">
 <button class="back" id="backH">‹ Профиль</button>
-<h1>Проведённые свадьбы</h1>
+<h1>Проведённые проекты</h1>
 <p class="sub">Попадают сюда сами на следующий день после свадьбы</p>
 <div class="list" id="hlist"></div>
 </section>
@@ -277,7 +277,7 @@ function list(){
     :'<div class="empty">Никого не нашли</div>';
 }
 const plural=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'подрядчик':a>=2&&a<=4&&(b<10||b>=20)?'подрядчика':'подрядчиков'};
-function render(){const w=S.view==='w';$('viewW').hidden=!w;$('viewT').hidden=S.view!=='t';$('tabT').setAttribute('aria-selected',S.view==='t');$('viewV').hidden=S.view!=='v';$('viewP').hidden=S.view!=='p';$('viewH').hidden=S.view!=='h';$('viewC').hidden=S.view!=='c';$('ccount').textContent=S.team.length;clist();queue('team',()=>S.team);$('hcount').textContent=S.weddings.filter(isPast).length;hlist();$('tabW').setAttribute('aria-selected',w);$('tabV').setAttribute('aria-selected',['p','v','h','c'].includes(S.view));$('addBtn').hidden=['p','h'].includes(S.view);$('addBtn').textContent=w?'+ Новая свадьба':S.view==='t'?'+ Задача':S.view==='c'?'+ Добавить в команду':'+ Добавить подрядчика';$('vcount').textContent=S.items.length;$('wchips').innerHTML=$('tchips').innerHTML=[['mine','Мои свадьбы'],['all','Все свадьбы']].map(([k,t])=>`<button aria-pressed="${S.wf===k}" data-k="${k}">${t}</button>`).join('');chips();list();wlist();save();wsave();window.claude?.hot?.snapshot?.(()=>S)}
+function render(){const w=S.view==='w';$('viewW').hidden=!w;$('viewT').hidden=S.view!=='t';$('tabT').setAttribute('aria-selected',S.view==='t');$('viewV').hidden=S.view!=='v';$('viewP').hidden=S.view!=='p';$('viewH').hidden=S.view!=='h';$('viewC').hidden=S.view!=='c';$('ccount').textContent=S.team.length;clist();queue('team',()=>S.team);$('hcount').textContent=S.weddings.filter(isPast).length;hlist();$('tabW').setAttribute('aria-selected',w);$('tabV').setAttribute('aria-selected',['p','v','h','c'].includes(S.view));$('addBtn').hidden=['p','h'].includes(S.view);$('addBtn').textContent=w?'+ Новый проект':S.view==='t'?'+ Задача':S.view==='c'?'+ Добавить в команду':'+ Добавить подрядчика';$('vcount').textContent=S.items.length;$('wchips').innerHTML=$('tchips').innerHTML=[['mine','Мои проекты'],['all','Все проекты']].map(([k,t])=>`<button aria-pressed="${S.wf===k}" data-k="${k}">${t}</button>`).join('');chips();list();wlist();save();wsave();window.claude?.hot?.snapshot?.(()=>S)}
 
 const open=(html,full)=>{$('panel').classList.toggle('full',!!full);$('panel').innerHTML=html;$('panel').scrollTop=0;$('sheet').classList.add('on');$('panel').querySelector('button,input')?.focus()};
 const close=()=>{if(document.body.classList.contains('solo'))return;$('sheet').classList.remove('on')};
@@ -466,7 +466,7 @@ function wdetail(id){
 let wcover=null;
 function wform(id){wcover=null;
   const w=S.weddings.find(x=>x.id===id)||{id:'',names:'',phoneG:'',phoneB:'',date:'',managers:[]};
-  open(`<div class="bar"><h2>${w.id?'Данные пары':'Новая свадьба'}</h2><button class="x" data-a="close" aria-label="Закрыть">×</button></div>
+  open(`<div class="bar"><h2>${w.id?'Данные пары':'Новый проект'}</h2><button class="x" data-a="close" aria-label="Закрыть">×</button></div>
   <form id="wf" data-w="${esc(w.id)}">
    <label for="w_names">Имена пары</label><input id="w_names" class="f" value="${esc(w.names)}" placeholder="Алина и Тимур" autocomplete="off">
    <label for="w_date">Дата свадьбы</label><input id="w_date" class="f" type="date" value="${esc(w.date)}">
