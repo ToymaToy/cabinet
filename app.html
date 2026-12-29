@@ -1230,7 +1230,7 @@ const vpPreCard=w=>{const x=cp_pd(w.date);return `<div class="wcard" style="curs
 const vpWcard=w=>{const d=daysTo(w.date),x=cp_pd(w.date),V=vpVenue(w);return `<button class="wcard" data-vpw="${esc(w.id)}">${x?`<div class="date"><b>${x.getDate()}</b><small>${cp_MON[x.getMonth()]}</small></div>`:'<div class="date nd"><b>без<br>даты</b></div>'}<div class="tt"><b>${esc(w.names)}</b><small>${V?esc(V.name):''}</small></div>${d==null?'':d<0?`<span class="dleft">${x.getFullYear()}</span>`:d===0?'<span class="dleft">сегодня</span>':`<span class="dleft">${d} ${cp_plural(d,'день','дня','дней')}</span>`}</button>`};
 function vpView(){
   const me=VP.me,t=VP.t;const role=me.cat==='Ведущие'?'Ведущий':me.cat==='Площадки'?'Площадка':me.cat;const n=VP.ws.length;
-  const head=`<img class="logo" src="logo.png" alt="TOYMA-TOY"><div class="names">${esc(me.name).replace(/\s+/,'<br>')}</div><div class="pills"><span class="pill">${esc(role)}</span>${n?`<span class="pill">${n} ${cp_plural(n,'свадьба','свадьбы','свадеб')} с нами</span>`:''}</div>`;
+  const head=`<img class="logo" src="logo.png" alt="TOYMA-TOY"><div class="names">${esc(me.name).replace(/\s+/,'<br>')}</div><div class="pills"><span class="pill">${esc(role)}</span></div>`;
   if(t==='home'){
     const today=VP.ws.find(w=>daysTo(w.date)===0);
     if(today){const a=today.arr&&today.arr[me.id];const tm=(today.timing||[]).slice().sort((x,y)=>x.time<y.time?-1:1);const V=vpVenue(today);
