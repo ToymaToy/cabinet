@@ -53,7 +53,7 @@ async function rolesFor(phone: string) {
     db.from("vendors").select("id,data").eq("phone", p),
     db.from("weddings").select("id,data,date").or(`phone_groom.eq.${p},phone_bride.eq.${p}`),
   ]);
-  return { phone: p, team: team?.[0] ?? null, vendor: vendors?.[0] ?? null, couple: (weddings ?? []).filter((w) => !w.data?.cancelled) };
+  return { phone: p, team: team?.[0] ?? null, vendor: vendors?.[0] ?? null, couple: (weddings ?? []).filter((w) => !w.data?.cancelled && !w.data?.deleted) };
 }
 
 async function handleUpdate(u: any) {
@@ -149,13 +149,13 @@ async function stateFor(r: Awaited<ReturnType<typeof rolesFor>>, as = "") {
     const { data: vs } = vids.length ? await db.from("vendors").select("data").in("id", vids) : { data: [] as any[] };
     const side = normPhone(w.phoneB || "") === r.phone ? "b" : "g";
     const { data: allV } = await db.from("vendors").select("data");
-    const base = (allV ?? []).map((x: any) => x.data).filter((v: any) => v && v.name && !String(v.name).includes("(тест)")).map((v: any) => ({ id: v.id, cat: v.cat, name: v.name, photo: v.photo || "", ig: v.ig || "", about: v.about || "", price: v.price || 0, unit: v.unit || "", gallery: v.gallery || [], halls: (v.halls || []).map((h: any) => ({ name: h.name, price: h.price || 0, cap: h.cap || 0 })) }));
+    const base = (allV ?? []).map((x: any) => x.data).filter((v: any) => v && v.name && !v.deleted && !String(v.name).includes("(тест)")).map((v: any) => ({ id: v.id, cat: v.cat, name: v.name, photo: v.photo || "", ig: v.ig || "", about: v.about || "", price: v.price || 0, unit: v.unit || "", gallery: v.gallery || [], halls: (v.halls || []).map((h: any) => ({ name: h.name, price: h.price || 0, cap: h.cap || 0 })) }));
     return { role: "couple", side, base, wedding: w, items: (vs ?? []).map((x: any) => PUBLIC_V(x.data)), team: teamAll.filter((t) => (w.managers || []).includes(t.name)).map(teamPublic) };
   }
   if (r.vendor) {
     const vid = r.vendor.id;
     const { data: ws } = await db.from("weddings").select("data");
-    const mine = (ws ?? []).map((x) => x.data).filter((w) => !w.cancelled && (w.lines || []).some((l: any) => l.vid === vid && l.status === "ok"));
+    const mine = (ws ?? []).map((x) => x.data).filter((w) => !w.cancelled && !w.deleted && (w.lines || []).some((l: any) => l.vid === vid && l.status === "ok"));
     const weddings = mine.map((w) => {
       const venue = (w.lines || []).find((l: any) => l.cat === "Площадки" && l.status === "ok");
       const own = (w.lines || []).find((l: any) => l.vid === vid && l.status === "ok") || {};
@@ -169,7 +169,7 @@ async function stateFor(r: Awaited<ReturnType<typeof rolesFor>>, as = "") {
         arr: w.arr && w.arr[vid] ? { [vid]: w.arr[vid] } : {},
       };
     });
-    const pre = (ws ?? []).map((x) => x.data).filter((w) => !w.cancelled && !(w.lines || []).some((l: any) => l.vid === vid && l.status === "ok") && (w.lines || []).some((l: any) => l.vid === vid) && (!w.date || w.date >= todayTashkent())).map((w) => {
+    const pre = (ws ?? []).map((x) => x.data).filter((w) => !w.cancelled && !w.deleted && !(w.lines || []).some((l: any) => l.vid === vid && l.status === "ok") && (w.lines || []).some((l: any) => l.vid === vid) && (!w.date || w.date >= todayTashkent())).map((w) => {
       const v = (w.lines || []).find((l: any) => l.cat === "Площадки" && !l.extraOf);
       return { id: w.id, names: w.names, date: w.date || "", venue: v?.name || "", vmeet: (w.meetings || []).filter((m: any) => m.with === vid).map((m: any) => ({ id: m.id, title: m.title, date: m.date, time: m.time || "", place: m.place || "" })) };
     });
@@ -182,7 +182,7 @@ async function stateFor(r: Awaited<ReturnType<typeof rolesFor>>, as = "") {
 async function notifyConfirmed(prev: any, next: any) {
   const was = new Set((prev?.lines || []).filter((l: any) => l.status === "ok").map((l: any) => l.vid));
   const fresh = (next.lines || []).filter((l: any) => l.status === "ok" && l.vid && l.cat !== "Площадки" && !was.has(l.vid));
-  if (!fresh.length || next.cancelled) return;
+  if (!fresh.length || next.cancelled || next.deleted) return;
   const { data: vs } = await db.from("vendors").select("id,phone").in("id", fresh.map((l: any) => l.vid));
   const ids = await tgIdsForPhones((vs ?? []).map((v) => v.phone));
   for (const u of ids) {
@@ -197,7 +197,7 @@ async function sendTo(phones: string[], text: string) {
 }
 // новые встречи, утверждённые подрядчики, файл для подрядчиков
 async function notifyChanges(prev: any, next: any) {
-  if (next.cancelled) return;
+  if (next.cancelled || next.deleted) return;
   const couple = [next.phoneG, next.phoneB].filter(Boolean);
   const lines = next.lines || [];
   const vName = (vid: string) => (lines.find((l: any) => l.vid === vid) || {}).name || "подрядчиком";
@@ -291,6 +291,17 @@ async function api(body: any) {
   if (r.team) {
     if (op === "put") { await put(body.kind, body.item); return json({ ok: true }); }
     if (op === "del") { await del(body.kind, body.id); return json({ ok: true }); }
+    if (op === "backup") {
+      if (r.team.data?.role !== "owner") return json({ error: "forbidden" }, 403);
+      const { data: b } = await db.from("backups").select("day,data").order("day", { ascending: false }).limit(1).maybeSingle();
+      if (!b) return json({ error: "Копии пока нет" }, 404);
+      const path = `backups/toymatoy-${b.day}.json`;
+      const { error: ue } = await db.storage.from("files").upload(path, new Blob([JSON.stringify(b.data, null, 1)], { type: "application/json" }), { upsert: true, contentType: "application/json" });
+      if (ue) throw ue;
+      const { data: su, error: se } = await db.storage.from("files").createSignedUrl(path, 600, { download: true });
+      if (se) throw se;
+      return json({ url: su.signedUrl, day: b.day });
+    }
   }
   if (r.couple.length && op === "task") {
     const row = r.couple.find((w) => w.id === body.wid) ?? r.couple[0];
@@ -365,7 +376,7 @@ async function cron() {
   let sent = 0;
   for (const row of ws ?? []) {
     const w = row.data;
-    if (w.cancelled) continue;
+    if (w.cancelled || w.deleted) continue;
     const venue = (w.lines || []).find((l: any) => l.cat === "Площадки" && l.status === "ok");
     const vids = (w.lines || []).filter((l: any) => l.status === "ok" && l.vid && l.cat !== "Площадки").map((l: any) => l.vid);
     if (!vids.length) continue;
@@ -386,7 +397,7 @@ async function cron() {
   const md = today.slice(5), yr = +today.slice(0, 4);
   const { data: all } = await db.from("weddings").select("data,date");
   for (const row of (all ?? []).filter((x: any) => String(x.date || "").slice(5) === md)) {
-    const w = row.data; if (!w || w.cancelled || !w.date) continue;
+    const w = row.data; if (!w || w.cancelled || w.deleted || !w.date) continue;
     const n = yr - +String(w.date).slice(0, 4); if (n < 1) continue;
     const key = `anniv:${w.id}:${yr}`;
     const { data: done } = await db.from("sent_log").select("key").eq("key", key).maybeSingle();

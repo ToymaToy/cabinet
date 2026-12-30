@@ -155,9 +155,11 @@ body:has(.sheet.on) .tabs,body:has(.crop) .tabs,body:has(.sheet.on) .add{display
 </section>
 <section id="viewP">
 <button class="prof" id="prof" aria-label="Изменить профиль"></button>
-<div class="menu"><button id="goV"><span>База подрядчиков</span><span id="vcount" class="mc"></span></button><button id="goH" style="border-top:1px solid var(--line)"><span>Проведённые проекты</span><span id="hcount" class="mc"></span></button><button id="goC" style="border-top:1px solid var(--line)"><span>Команда</span><span id="ccount" class="mc"></span></button></div>
+<div class="menu"><button id="goV"><span>База подрядчиков</span><span id="vcount" class="mc"></span></button><button id="goH" style="border-top:1px solid var(--line)"><span>Проведённые проекты</span><span id="hcount" class="mc"></span></button><button id="goC" style="border-top:1px solid var(--line)"><span>Команда</span><span id="ccount" class="mc"></span></button><button id="goX" style="border-top:1px solid var(--line)"><span>Удалённые</span><span id="xcount" class="mc"></span></button></div>
 <div class="menu" style="margin-top:14px"><button data-as="couple"><span>Посмотреть как пара</span></button><button data-as="vendor" style="border-top:1px solid var(--line)"><span>Посмотреть как подрядчик</span></button></div>
 <p class="note">Так вы видите кабинет глазами пары или подрядчика, если ваш номер добавлен как пара или подрядчик.</p>
+<div class="menu" id="bkm" style="margin-top:14px" hidden><button id="goB"><span>Скачать копию базы</span><span class="mc" id="bkst"></span></button></div>
+<p class="note" id="bkn" hidden>Копия делается сама каждую ночь, хранится 30 дней.</p>
 </section>
 <section id="viewC">
 <button class="back" id="backC">‹ Профиль</button>
@@ -165,6 +167,12 @@ body:has(.sheet.on) .tabs,body:has(.crop) .tabs,body:has(.sheet.on) .add{display
 <p class="sub">Имя и номер ответственного пара видит у себя в кабинете</p>
 <div class="menu" id="clist"></div>
 <p class="note">Менеджер внесён для примера.</p>
+</section>
+<section id="viewX">
+<button class="back" id="backX">‹ Профиль</button>
+<h1>Удалённые</h1>
+<p class="sub">Можно вернуть или удалить навсегда</p>
+<div id="xlist"></div>
 </section>
 <section id="viewH">
 <button class="back" id="backH">‹ Профиль</button>
@@ -299,6 +307,10 @@ body.org .addl{display:block;width:100%;height:44px;margin:8px 0 12px;border:1px
 body.org .srow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid rgba(23,36,31,.08);font-size:14px;color:#6b7f78}body.org .srow:first-child{border-top:0;margin-top:4px}body.org .srow b{font-size:15px;font-weight:600;color:#17241f}
 body.org .lnk{display:block;margin:4px auto 10px;border:0;background:none;font:600 13px Manrope,sans-serif;color:#2f7a57;padding:6px 10px;cursor:pointer}
 body.org .tkh{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#6b7f78;margin:12px 2px 6px}body.org .tkh span{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:rgba(255,255,255,.8);font-size:11.5px;display:inline-grid;place-items:center;color:#17241f}
+body.org .h3x{font-size:13px;font-weight:600;color:#6b7f78;margin:14px 2px 8px}
+body.org .xrow{background:var(--card);border:1px solid rgba(255,255,255,.6);border-radius:22px;padding:12px 14px;margin-bottom:10px}
+body.org .xt b{display:block;font-size:16px;font-weight:600}body.org .xt small{font-size:12px;color:#6b7f78}
+body.org .xb{display:flex;gap:8px;margin-top:10px}body.org .xb button{flex:1;height:38px;border-radius:19px;border:1px solid rgba(23,36,31,.12);background:rgba(255,255,255,.8);font:600 13px Manrope,sans-serif;color:#17241f}body.org .xb .kill{color:#b0473a}
 body.org .wdelx{display:block;margin:18px auto 6px;border:0;background:none;font:500 14px Manrope,sans-serif;color:#b0473a;padding:8px 14px;cursor:pointer}
 body.org .cv{background:rgba(255,255,255,.75)}
 body.org .back{position:sticky;top:calc(8px + var(--tg-content-safe-area-inset-top,0px) + var(--tg-safe-area-inset-top,0px));z-index:9;display:inline-flex;align-items:center;min-height:38px;color:#17241f;font-weight:700;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:999px;padding:6px 16px 6px 12px;margin-top:8px;box-shadow:0 6px 18px rgba(20,40,35,.12)}
@@ -338,6 +350,9 @@ async function syncKind(kind,arr){
 }
 const queue=(kind,get)=>{clearTimeout(QT[kind]);QT[kind]=setTimeout(()=>syncKind(kind,get()),400)};
 const save=()=>queue('vendor',()=>S.items);
+async function trashIt(kind,it){const arr=kind==='wedding'?S.weddings:S.items;const i=arr.indexOf(it);if(i>=0)arr.splice(i,1);it.deleted=true;it.deletedAt=new Date().toISOString().slice(0,10);(kind==='wedding'?(S.trashW=S.trashW||[]):(S.trashV=S.trashV||[])).push(it);SNAP[kind].delete(it.id);try{await call('put',{kind,item:it})}catch(e){toast('Не сохранилось: '+e.message)}}
+function xlist(){const el=$('xlist');if(!el)return;const W=S.trashW||[],V=S.trashV||[];const row=(k,x,t,sub)=>`<div class="xrow"><div class="xt"><b>${esc(t)}</b><small>${esc(sub)}</small></div><div class="xb"><button data-x="back" data-k="${k}" data-id="${esc(x.id)}">Вернуть</button><button class="kill" data-x="kill" data-k="${k}" data-id="${esc(x.id)}">Удалить навсегда</button></div></div>`;
+ el.innerHTML=(W.length?`<div class="h3x">Проекты</div>`+W.map(x=>row('wedding',x,x.names||'Без имени',[x.date?dstr(x.date):'',x.deletedAt?'удалён '+dstr(x.deletedAt):''].filter(Boolean).join(' · '))).join(''):'')+(V.length?`<div class="h3x">Подрядчики</div>`+V.map(x=>row('vendor',x,x.name||'Без имени',[x.cat,x.deletedAt?'удалён '+dstr(x.deletedAt):''].filter(Boolean).join(' · '))).join(''):'')||'<div class="empty">Здесь пусто</div>'}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const fmtPhone=v=>{let d=String(v||'').replace(/\D/g,'');if(!d)return '';if(d.length<=9&&!d.startsWith('998'))d='998'+d;if(!d.startsWith('998'))d='998'+d;d=d.slice(0,12);const p=[d.slice(0,3),d.slice(3,5),d.slice(5,8),d.slice(8,10),d.slice(10,12)].filter(Boolean);return '+'+p.join(' ')};
@@ -362,7 +377,7 @@ function list(){
     :'<div class="empty">Никого не нашли</div>';
 }
 const plural=n=>{const a=n%10,b=n%100;return a===1&&b!==11?'подрядчик':a>=2&&a<=4&&(b<10||b>=20)?'подрядчика':'подрядчиков'};
-function render(){const w=S.view==='w';$('viewW').hidden=!w;$('viewT').hidden=S.view!=='t';$('tabT').setAttribute('aria-selected',S.view==='t');$('viewV').hidden=S.view!=='v';$('viewP').hidden=S.view!=='p';$('viewH').hidden=S.view!=='h';$('viewC').hidden=S.view!=='c';$('ccount').textContent=S.team.length;clist();queue('team',()=>S.team);$('hcount').textContent=S.weddings.filter(isPast).length;hlist();$('tabW').setAttribute('aria-selected',w);$('tabV').setAttribute('aria-selected',['p','v','h','c'].includes(S.view));$('addBtn').hidden=['p','h'].includes(S.view);$('addBtn').textContent=w?'+ Новый проект':S.view==='t'?'+ Задача':S.view==='c'?'+ Добавить в команду':'+ Добавить подрядчика';$('vcount').textContent=S.items.length;$('wchips').innerHTML=$('tchips').innerHTML=[['mine','Мои проекты'],['all','Все проекты']].map(([k,t])=>`<button aria-pressed="${S.wf===k}" data-k="${k}">${t}</button>`).join('');chips();list();wlist();save();wsave();window.claude?.hot?.snapshot?.(()=>S)}
+function render(){const w=S.view==='w';$('viewW').hidden=!w;$('viewT').hidden=S.view!=='t';$('tabT').setAttribute('aria-selected',S.view==='t');$('viewV').hidden=S.view!=='v';$('viewP').hidden=S.view!=='p';$('viewH').hidden=S.view!=='h';$('viewC').hidden=S.view!=='c';$('viewX').hidden=S.view!=='x';$('xcount').textContent=(S.trashW||[]).length+(S.trashV||[]).length;xlist();$('ccount').textContent=S.team.length;clist();queue('team',()=>S.team);$('hcount').textContent=S.weddings.filter(isPast).length;hlist();$('tabW').setAttribute('aria-selected',w);$('tabV').setAttribute('aria-selected',['p','v','h','c','x'].includes(S.view));$('addBtn').hidden=['p','h','x'].includes(S.view);$('addBtn').textContent=w?'+ Новый проект':S.view==='t'?'+ Задача':S.view==='c'?'+ Добавить в команду':'+ Добавить подрядчика';$('vcount').textContent=S.items.length;$('wchips').innerHTML=$('tchips').innerHTML=[['mine','Мои проекты'],['all','Все проекты']].map(([k,t])=>`<button aria-pressed="${S.wf===k}" data-k="${k}">${t}</button>`).join('');chips();list();wlist();save();wsave();window.claude?.hot?.snapshot?.(()=>S)}
 
 const open=(html,full)=>{$('panel').classList.toggle('full',!!full);$('panel').innerHTML=html;$('panel').scrollTop=0;$('sheet').classList.add('on');$('panel').querySelector('button,input')?.focus()};
 const close=()=>{if(document.body.classList.contains('solo'))return;$('sheet').classList.remove('on')};
@@ -385,7 +400,7 @@ function detail(id){
 function confirmDel(id){
   const v=S.items.find(x=>x.id===id);
   open(`<div class="bar"><h2>Удалить?</h2><button class="x" data-a="close" aria-label="Закрыть">×</button></div>
-  <p>${esc(v.name)} пропадёт из базы.</p>
+  <p>${esc(v.name)} уйдёт в «Удалённые» в профиле. Оттуда можно вернуть.</p>
   <div class="acts"><button class="btn" data-a="back" data-id="${esc(id)}">Отмена</button><button class="btn pri" data-a="delok" data-id="${esc(id)}">Удалить</button></div>`);
 }
 let photo='';
@@ -750,6 +765,12 @@ $('tabW').addEventListener('click',()=>{S.view='w';render()});
 $('tabV').addEventListener('click',()=>{S.view='p';render()});
 $('goV').addEventListener('click',()=>{S.view='v';render()});
 $('goH').addEventListener('click',()=>{S.view='h';render()});
+$('goX').addEventListener('click',()=>{S.view='x';render()});
+$('goB').addEventListener('click',async()=>{$('bkst').textContent='готовлю…';try{const r=await call('backup');$('bkst').textContent=r.day?dstr(r.day):'';if(TGA&&TGA.downloadFile){try{TGA.downloadFile({url:r.url,file_name:'toymatoy-'+r.day+'.json'});return}catch(e){}}if(TGA&&TGA.openLink)TGA.openLink(r.url);else window.open(r.url,'_blank')}catch(e){$('bkst').textContent='';toast('Не получилось: '+e.message)}});
+$('backX').addEventListener('click',()=>{S.view='p';render()});
+$('xlist').addEventListener('click',async e=>{const b=e.target.closest('[data-x]');if(!b)return;const k=b.dataset.k,id=b.dataset.id,arr=k==='wedding'?S.trashW:S.trashV,it=arr.find(x=>x.id===id);if(!it)return;
+ if(b.dataset.x==='back'){arr.splice(arr.indexOf(it),1);delete it.deleted;delete it.deletedAt;(k==='wedding'?S.weddings:S.items).push(it);render();return}
+ if(b.dataset.x==='kill'){if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Точно удалить?';return}try{await call('del',{kind:k,id});arr.splice(arr.indexOf(it),1);render()}catch(er){toast('Не удалилось: '+er.message)}}});
 $('prof').addEventListener('click',()=>cform(0));
 $('goC').addEventListener('click',()=>{S.view='c';render()});
 $('viewP').addEventListener('click',e=>{const b=e.target.closest('[data-as]');if(b)location.href=location.pathname+'?as='+b.dataset.as+location.hash});
@@ -767,7 +788,7 @@ $('sheet').addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,id=b.dataset.id;
   if(a==='close')close();else if(a==='edit')form(id);else if(a==='del')confirmDel(id);else if(a==='back')detail(id);else if(a==='vprev'){S.vnote='';vprev(id)}else if(a==='arr'){const d=b.dataset,W=S.weddings.find(x=>x.id===d.w),V=S.items.find(x=>x.id===d.v);W.arr=W.arr||{};const n=new Date(),t=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');W.arr[d.v]=d.st==='here'?{st:'here',t}:{st:'late',m:+d.m,t};if(S.mode==='vendor')call('arrive',{wid:W.id,st:d.st,m:d.m}).catch(e=>toast('Не отправилось: '+e.message));S.vnote=d.st==='here'?`${V.name} на месте (${W.names})`:`${V.name} опаздывает на ${d.m} мин (${W.names})`;render();const sc=$('panel').scrollTop;vprev(d.v);$('panel').scrollTop=sc}
-  else if(a==='delok'){S.items=S.items.filter(x=>x.id!==id);close();render()}
+  else if(a==='delok'){const v=S.items.find(x=>x.id===id);if(v)trashIt('vendor',v);close();render()}
   const wid=b.dataset.w,lid=b.dataset.l,W=S.weddings.find(x=>x.id===wid);
   if(a==='lf'){S.lf=b.dataset.k;const sc=$('panel').scrollTop;wdetail(wid);$('panel').scrollTop=sc;return}
   if(a==='wopen'){if(wid)wdetail(wid);else close()}
@@ -793,8 +814,8 @@ $('sheet').addEventListener('click',e=>{
   else if(a==='xls'){const rows=[['Подрядчик','Категория','Статус','Кол-во','Цена, $','Итого, $','Предоплата, $','Осталось, $']].concat(W.lines.map(l=>[l.name,l.cat,l.status==='ok'?'Договорились':'Предбронь',l.mode&&l.mode!=='fixed'?l.qty:'',l.price,lineTotal(l),l.prepaid,lineTotal(l)-l.prepaid]));const T=totals(W)['$'];rows.push(['Итого','','','','',T.sum,T.paid,T.sum-T.paid]);
     navigator.clipboard.writeText(rows.map(r=>r.join('\t')).join('\n')).then(()=>{$('xmsg').textContent='Скопировано. Откройте Excel и вставьте (Cmd+V)'},()=>{$('xmsg').textContent='Не удалось скопировать в этом окне'});return}
   else if(a==='ldel'){W.lines=W.lines.filter(x=>x.id!==lid);render();wdetail(wid)}
-  else if(a==='wdel')open(`<div class="bar"><h2>Удалить свадьбу?</h2><button class="x" data-a="wopen" data-w="${esc(wid)}" aria-label="Закрыть">×</button></div><p>${esc(W.names)} и вся смета пропадут.</p><div class="acts"><button class="btn" data-a="wopen" data-w="${esc(wid)}">Отмена</button><button class="btn pri" data-a="wdelok" data-w="${esc(wid)}">Удалить</button></div>`);
-  else if(a==='wdelok'){S.weddings=S.weddings.filter(x=>x.id!==wid);close();render()}
+  else if(a==='wdel')open(`<div class="bar"><h2>Удалить свадьбу?</h2><button class="x" data-a="wopen" data-w="${esc(wid)}" aria-label="Закрыть">×</button></div><p>${esc(W.names)} уйдёт в «Удалённые» в профиле. Оттуда можно вернуть.</p><div class="acts"><button class="btn" data-a="wopen" data-w="${esc(wid)}">Отмена</button><button class="btn pri" data-a="wdelok" data-w="${esc(wid)}">Удалить</button></div>`);
+  else if(a==='wdelok'){const w0=S.weddings.find(x=>x.id===wid);if(w0)trashIt('wedding',w0);close();render()}
 });
 $('sheet').addEventListener('input',e=>{const t=e.target;if(t.dataset&&(t.dataset.vh||t.dataset.vx)){const arr=t.dataset.vh!=null&&t.dataset.vh!==undefined&&t.dataset.vh!==''?VEN.halls:VEN.extras;const i=+(t.dataset.vh??t.dataset.vx);arr[i][t.dataset.k]=t.value;return}if($('lf2'))l2calc();if(t.type==='tel'){const f=fmtPhone(t.value)||'+998 ';if(t.value!==f){t.value=f;t.setSelectionRange(f.length,f.length)}}if($('lf'))lcalc()});
 $('sheet').addEventListener('focusin',e=>{const t=e.target;if(t.type==='tel'&&!t.value)t.value='+998 '});
@@ -1320,7 +1341,7 @@ const start=async()=>{
   S.mode=st.role;S.tgPhoto=(TGA.initDataUnsafe&&TGA.initDataUnsafe.user&&TGA.initDataUnsafe.user.photo_url)||'';
   if(AS&&st.role==='team'){shell(`<div class="empty" style="margin-top:30vh;text-align:center">Ваш номер пока не добавлен как ${AS==='couple'?'жених или невеста':'подрядчик'}.<br><br><a href="${location.pathname}${location.hash}" style="color:#fff">← Вернуться в мой кабинет</a></div>`);return}
   if(st.role==='team'){document.body.classList.add('org');setTimeout(()=>liquidNav(document.querySelector('.tabs'),b=>b.getAttribute('aria-selected')==='true'),0);try{TGA.setHeaderColor('#edf1ef');TGA.setBackgroundColor('#edf1ef')}catch(e){}
-    S.team=st.team.slice().sort((x,y)=>(y.name===(st.me&&st.me.name))-(x.name===(st.me&&st.me.name))||(y.role==='owner')-(x.role==='owner'));S.items=st.items;S.weddings=st.weddings;S.meName=st.me&&st.me.name;remember('vendor',S.items);remember('wedding',S.weddings);remember('team',S.team);READY=true;{const me=S.team.find(t=>t.name===S.meName);if(me&&S.tgPhoto&&(!me.photo||me.photoAuto)&&me.photo!==S.tgPhoto){me.photo=S.tgPhoto;me.photoAuto=true}}{const un=TGA.initDataUnsafe&&TGA.initDataUnsafe.user&&TGA.initDataUnsafe.user.username;const me2=S.team[0];if(un&&me2&&!me2.tg){me2.tg=un}}render();return}
+    S.team=st.team.slice().sort((x,y)=>(y.name===(st.me&&st.me.name))-(x.name===(st.me&&st.me.name))||(y.role==='owner')-(x.role==='owner'));S.trashV=st.items.filter(x=>x.deleted);S.items=st.items.filter(x=>!x.deleted);S.trashW=st.weddings.filter(x=>x.deleted);S.weddings=st.weddings.filter(x=>!x.deleted);S.meName=st.me&&st.me.name;S.isOwner=!!(st.me&&st.me.role==='owner');if(S.isOwner){$('bkm').hidden=false;$('bkn').hidden=false}remember('vendor',S.items);remember('wedding',S.weddings);remember('team',S.team);READY=true;{const me=S.team.find(t=>t.name===S.meName);if(me&&S.tgPhoto&&(!me.photo||me.photoAuto)&&me.photo!==S.tgPhoto){me.photo=S.tgPhoto;me.photoAuto=true}}{const un=TGA.initDataUnsafe&&TGA.initDataUnsafe.user&&TGA.initDataUnsafe.user.username;const me2=S.team[0];if(un&&me2&&!me2.tg){me2.tg=un}}render();return}
   if(st.role==='couple'){S.team=st.team.map(t=>Object.assign({first:t.name},t));S.items=st.items;S.weddings=[st.wedding];CP.base=st.base||[];coupleApp(st.wedding,st.side);return}
   if(st.role==='vendor'){S.team=st.team.map(t=>Object.assign({first:t.name},t));S.items=[st.me];S.weddings=st.weddings;vendorApp(st);return}
   if(st.role==='nophone'){shell('<div class="empty" style="margin-top:30vh;text-align:center">Сначала поделитесь номером в чате с ботом, потом откройте кабинет снова.</div>');return}
