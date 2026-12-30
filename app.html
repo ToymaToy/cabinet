@@ -268,6 +268,8 @@ body.org .hch{display:flex;gap:8px;align-items:center}body.org .hch .f{flex:1;fo
 body.org .hl{font-size:12px;margin:8px 0 4px;color:#6b7f78}
 .hinfo{padding:8px 0;border-top:1px solid rgba(23,36,31,.08)}.hinfo:first-child{border-top:0}.hinfo b{display:block;font-size:15px;margin-bottom:4px}
 .hinfo .hr{display:flex;gap:8px;font-size:13px;line-height:1.4;margin:2px 0}.hinfo .hr span{flex:none;width:96px;color:#6b7f78}.hinfo .hr i{font-style:normal;color:#17241f}
+body.org .hcardv{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.95);border-radius:20px;padding:4px 16px;margin:6px 0 12px}
+body.org .kvh{padding:11px 0;border-top:1px solid rgba(23,36,31,.08)}body.org .kvh:first-child{border-top:0}body.org .kvh span{display:block;font-size:12.5px;color:#6b7f78;margin-bottom:3px}body.org .kvh b{font-weight:600;font-size:15px;white-space:pre-line}
 body.org .wdelx{display:block;margin:18px auto 6px;border:0;background:none;font:500 14px Manrope,sans-serif;color:#b0473a;padding:8px 14px;cursor:pointer}
 body.org .cv{background:rgba(255,255,255,.75)}
 body.org .back{position:sticky;top:calc(8px + var(--tg-content-safe-area-inset-top,0px) + var(--tg-safe-area-inset-top,0px));z-index:9;display:inline-flex;align-items:center;min-height:38px;color:#17241f;font-weight:700;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:999px;padding:6px 16px 6px 12px;margin-top:8px;box-shadow:0 6px 18px rgba(20,40,35,.12)}
@@ -348,12 +350,18 @@ function detail(id){
   <div class="row"><span>Instagram</span>${ig?`<a href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">@${esc(ig)}</a>`:'—'}</div>
   <div class="row"><span>Телефон</span>${v.phone?`<a href="tel:${esc(v.phone.replace(/\s/g,''))}">${esc(v.phone)}</a>`:'—'}</div>
   <div class="row"><span>Цена</span>${esc(ptxt(v))||'—'}</div>
-   ${v.cat==='Площадки'?`${v.addr?`<div class="row"><span>Адрес</span>${esc(v.addr)}</div>`:''}${v.vnote?`<div class="row"><span>Важно</span>${esc(v.vnote)}</div>`:''}<div class="row"><span>Залы</span>${hallsOf(v).map(hallInfo).join('')||'—'}</div><div class="row"><span>Аренда и техника</span>${(v.extras||[]).filter(x=>x.name).map(x=>`<div>${esc(x.name)}: ${fmtN(x.price||0)} $</div>`).join('')||'—'}</div>`:''}
+   ${v.cat==='Площадки'?`${v.addr?`<div class="row"><span>Адрес</span>${esc(v.addr)}</div>`:''}${v.vnote?`<div class="row"><span>Важно</span>${esc(v.vnote)}</div>`:''}<div class="row"><span>Залы · ${hallsOf(v).length}</span>${hallsOf(v).length?`<div class="plist" style="margin-top:6px">${hallsOf(v).map((h,i)=>`<button type="button" class="prow" data-a="vhall" data-id="${esc(v.id)}" data-h="${i}"><span>${esc(h.name)}<small style="display:block">${esc([capTxt(h.cap),h.dep].filter(Boolean).join(' · '))}</small></span><small></small><i>›</i></button>`).join('')}</div>`:'—'}</div>${(v.extras||[]).filter(x=>x.name).length?`<div class="row"><span>Аренда и техника</span>${(v.extras||[]).filter(x=>x.name).map(x=>`<div>${esc(x.name)}: ${fmtN(x.price||0)} $</div>`).join('')||'—'}</div>`:''}`:''}
   <div class="row"><span>Заметки</span>${esc(v.notes)||'—'}</div>
   <div class="row"><span>Пол</span>${v.sex==='f'?'Женщина':'Мужчина'}</div>
   <div class="row"><span>Бот</span>${v.joined?'<span style="color:#5fd184">подключён</span>':'не подключён: свадьбы увидит, когда войдёт в бота по номеру'}</div>
   <div class="acts"><button class="btn del" data-a="del" data-id="${esc(v.id)}">Удалить</button><button class="btn pri" data-a="edit" data-id="${esc(v.id)}">Изменить</button></div>`);
 }
+function hallDetail(vid,i){const v=S.items.find(x=>x.id===vid);const h=v&&hallsOf(v)[i];if(!h)return detail(vid);
+  open(`<div class="bar"><button class="x" data-a="back" data-id="${esc(vid)}" aria-label="Назад">‹</button><h2 style="flex:1;margin-left:10px">${esc(h.name)}</h2></div>
+  <p class="calc" style="margin-top:0">${esc(v.name)}</p>
+  <div class="hcardv">${[['Вместимость',capTxt(h.cap)],['Депозит',h.dep],['Оборудование',h.equip],['Аренда',h.rent],['Заметка',h.note],['Для сметы',h.price?fmtN(h.price)+' $ за гостя':'']].filter(x=>x[1]).map(([k,t])=>`<div class="kvh"><span>${k}</span><b>${esc(t)}</b></div>`).join('')||'<div class="empty">Информации пока нет</div>'}</div>
+  ${h.plan&&h.plan.els&&h.plan.els.length?`<p class="calc">Есть шаблон схемы: ${plStats(h.plan).n} столов</p>`:''}
+  <div class="acts"><button class="btn pri" data-a="edit" data-id="${esc(vid)}">Изменить</button></div>`)}
 function confirmDel(id){
   const v=S.items.find(x=>x.id===id);
   open(`<div class="bar"><h2>Удалить?</h2><button class="x" data-a="close" aria-label="Закрыть">×</button></div>
@@ -678,7 +686,7 @@ $('sheet').addEventListener('click',e=>{
   const ac=e.target.closest('[data-acc]');if(ac){const k=ac.dataset.acc,el=ac.parentElement,on=!el.classList.contains('on');el.classList.toggle('on',on);ac.setAttribute('aria-expanded',on);S.acc=S.acc.filter(x=>x!==k);S.accOff=S.accOff.filter(x=>x!==k);(on?S.acc:S.accOff).push(k);return}
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,id=b.dataset.id;
-  if(a==='close')close();else if(a==='edit')form(id);else if(a==='del')confirmDel(id);else if(a==='back')detail(id);
+  if(a==='close')close();else if(a==='edit')form(id);else if(a==='del')confirmDel(id);else if(a==='back')detail(id);else if(a==='vhall')hallDetail(id,+b.dataset.h);
   else if(a==='delok'){const v=S.items.find(x=>x.id===id);if(v)trashIt('vendor',v);close();render()}
   const wid=b.dataset.w,lid=b.dataset.l,W=S.weddings.find(x=>x.id===wid);
   if(a==='lf'){S.lf=b.dataset.k;const sc=$('panel').scrollTop;wdetail(wid);$('panel').scrollTop=sc;return}
