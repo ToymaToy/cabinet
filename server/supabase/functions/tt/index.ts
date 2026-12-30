@@ -214,7 +214,8 @@ async function notifyChanges(prev: any, next: any) {
       await sendTo(couple, `Новая встреча: ${m.title}\n${when}${where}${withV ? `\nВместе с: ${vName(m.with)}` : ""}`);
       if (withV) {
         const v = (vs ?? []).find((x: any) => x.id === m.with);
-        if (v?.phone) await sendTo([v.phone], `Новая встреча по свадьбе ${next.names}: ${m.title}\n${when}${where}`);
+        const okLine = lines.some((l: any) => l.vid === m.with && l.status === "ok");
+        if (v?.phone && okLine) await sendTo([v.phone], `Новая встреча по свадьбе ${next.names}: ${m.title}\n${when}${where}`);
       }
     }
   }
