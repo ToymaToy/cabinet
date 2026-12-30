@@ -149,7 +149,7 @@ async function stateFor(r: Awaited<ReturnType<typeof rolesFor>>, as = "") {
     const { data: vs } = vids.length ? await db.from("vendors").select("data").in("id", vids) : { data: [] as any[] };
     const side = normPhone(w.phoneB || "") === r.phone ? "b" : "g";
     const { data: allV } = await db.from("vendors").select("data");
-    const base = (allV ?? []).map((x: any) => x.data).filter((v: any) => v && v.name && !v.deleted && !String(v.name).includes("(тест)")).map((v: any) => ({ id: v.id, cat: v.cat, name: v.name, photo: v.photo || "", ig: v.ig || "", about: v.about || "", price: v.price || 0, unit: v.unit || "", gallery: v.gallery || [], halls: (v.halls || []).map((h: any) => ({ name: h.name, price: h.price || 0, cap: h.cap || 0 })) }));
+    const base = (allV ?? []).map((x: any) => x.data).filter((v: any) => v && v.name && !v.deleted && !String(v.name).includes("(тест)")).map((v: any) => ({ id: v.id, cat: v.cat, name: v.name, photo: v.photo || "", ig: v.ig || "", about: v.about || "", price: v.price || 0, unit: v.unit || "", gallery: v.gallery || [], addr: v.addr || "", vnote: v.vnote || "", halls: (v.halls || []).map((h: any) => ({ name: h.name, price: h.price || 0, cap: h.cap || "", dep: h.dep || "", equip: h.equip || "", rent: h.rent || "", note: h.note || "" })) }));
     return { role: "couple", side, base, wedding: w, items: (vs ?? []).map((x: any) => PUBLIC_V(x.data)), team: teamAll.filter((t) => (w.managers || []).includes(t.name)).map(teamPublic) };
   }
   if (r.vendor) {

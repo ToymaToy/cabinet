@@ -263,6 +263,11 @@ body.org .h3x{font-size:13px;font-weight:600;color:#6b7f78;margin:14px 2px 8px}
 body.org .xrow{background:var(--card);border:1px solid rgba(255,255,255,.6);border-radius:22px;padding:12px 14px;margin-bottom:10px}
 body.org .xt b{display:block;font-size:16px;font-weight:600}body.org .xt small{font-size:12px;color:#6b7f78}
 body.org .xb{display:flex;gap:8px;margin-top:10px}body.org .xb button{flex:1;height:38px;border-radius:19px;border:1px solid rgba(23,36,31,.12);background:rgba(255,255,255,.8);font:600 13px Manrope,sans-serif;color:#17241f}body.org .xb .kill{color:#b0473a}
+body.org .hcard{background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);border-radius:18px;padding:12px;margin:0 0 10px}
+body.org .hch{display:flex;gap:8px;align-items:center}body.org .hch .f{flex:1;font-weight:600}
+body.org .hl{font-size:12px;margin:8px 0 4px;color:#6b7f78}
+.hinfo{padding:8px 0;border-top:1px solid rgba(23,36,31,.08)}.hinfo:first-child{border-top:0}.hinfo b{display:block;font-size:15px;margin-bottom:4px}
+.hinfo .hr{display:flex;gap:8px;font-size:13px;line-height:1.4;margin:2px 0}.hinfo .hr span{flex:none;width:96px;color:#6b7f78}.hinfo .hr i{font-style:normal;color:#17241f}
 body.org .wdelx{display:block;margin:18px auto 6px;border:0;background:none;font:500 14px Manrope,sans-serif;color:#b0473a;padding:8px 14px;cursor:pointer}
 body.org .cv{background:rgba(255,255,255,.75)}
 body.org .back{position:sticky;top:calc(8px + var(--tg-content-safe-area-inset-top,0px) + var(--tg-safe-area-inset-top,0px));z-index:9;display:inline-flex;align-items:center;min-height:38px;color:#17241f;font-weight:700;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:999px;padding:6px 16px 6px 12px;margin-top:8px;box-shadow:0 6px 18px rgba(20,40,35,.12)}
@@ -307,6 +312,8 @@ function xlist(){const el=$('xlist');if(!el)return;const W=S.trashW||[],V=S.tras
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
 const fmtPhone=v=>{let d=String(v||'').replace(/\D/g,'');if(!d)return '';if(d.length<=9&&!d.startsWith('998'))d='998'+d;if(!d.startsWith('998'))d='998'+d;d=d.slice(0,12);const p=[d.slice(0,3),d.slice(3,5),d.slice(5,8),d.slice(8,10),d.slice(10,12)].filter(Boolean);return '+'+p.join(' ')};
+const capTxt=c=>{c=String(c||'').trim();return !c?'':/^\d+$/.test(c)?'до '+c+' гостей':c};
+const hallInfo=h=>`<div class="hinfo"><b>${esc(h.name)}</b>${[['Вместимость',capTxt(h.cap)],['Депозит',h.dep],['Оборудование',h.equip],['Аренда',h.rent],['',h.note]].filter(x=>x[1]).map(([k,t])=>`<div class="hr">${k?`<span>${k}</span>`:''}<i>${esc(t)}</i></div>`).join('')}</div>`;
 const hallsOf=v=>(v&&v.halls||[]).filter(h=>h.name);const venPrice=v=>{const hs=hallsOf(v).filter(h=>h.price);return hs.length?Math.min(...hs.map(h=>h.price)):0};
 const ptxt=v=>v&&v.cat==='Площадки'&&hallsOf(v).length?(venPrice(v)?'от '+fmtN(venPrice(v))+' $ за гостя':''):v.price?fmtN(v.price)+' $'+(USUF[v.unit]||''):'';
 const fmtN=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'\u00A0');
@@ -341,7 +348,7 @@ function detail(id){
   <div class="row"><span>Instagram</span>${ig?`<a href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener">@${esc(ig)}</a>`:'—'}</div>
   <div class="row"><span>Телефон</span>${v.phone?`<a href="tel:${esc(v.phone.replace(/\s/g,''))}">${esc(v.phone)}</a>`:'—'}</div>
   <div class="row"><span>Цена</span>${esc(ptxt(v))||'—'}</div>
-   ${v.cat==='Площадки'?`<div class="row"><span>Залы</span>${hallsOf(v).map(h=>`<div>${esc(h.name)}: ${h.price?fmtN(h.price)+' $ за гостя':'цена не указана'}${h.cap?', до '+h.cap:''}</div>`).join('')||'—'}</div><div class="row"><span>Аренда и техника</span>${(v.extras||[]).filter(x=>x.name).map(x=>`<div>${esc(x.name)}: ${fmtN(x.price||0)} $</div>`).join('')||'—'}</div>`:''}
+   ${v.cat==='Площадки'?`${v.addr?`<div class="row"><span>Адрес</span>${esc(v.addr)}</div>`:''}${v.vnote?`<div class="row"><span>Важно</span>${esc(v.vnote)}</div>`:''}<div class="row"><span>Залы</span>${hallsOf(v).map(hallInfo).join('')||'—'}</div><div class="row"><span>Аренда и техника</span>${(v.extras||[]).filter(x=>x.name).map(x=>`<div>${esc(x.name)}: ${fmtN(x.price||0)} $</div>`).join('')||'—'}</div>`:''}
   <div class="row"><span>Заметки</span>${esc(v.notes)||'—'}</div>
   <div class="row"><span>Пол</span>${v.sex==='f'?'Женщина':'Мужчина'}</div>
   <div class="row"><span>Бот</span>${v.joined?'<span style="color:#5fd184">подключён</span>':'не подключён: свадьбы увидит, когда войдёт в бота по номеру'}</div>
@@ -357,7 +364,7 @@ let photo='';
 let VEN={halls:[],extras:[]};let GAL=[];
 function galRows(){const b=$('galBox');if(!b)return;b.innerHTML=GAL.map((u,i)=>`<div style="position:relative;width:72px;height:72px;border-radius:12px;background:#ccc url('${esc(u)}') center/cover"><button type="button" data-a="gdel" data-i="${i}" aria-label="Убрать фото" style="position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:#1d3a33;color:#fff;font-size:14px;line-height:1;padding:0">×</button></div>`).join('')+`<label style="width:72px;height:72px;border-radius:12px;border:1.5px dashed rgba(23,36,31,.3);display:grid;place-items:center;font-size:26px;color:var(--mut);cursor:pointer;margin:0">+<input type="file" accept="image/*" multiple id="galIn" hidden></label>`}
 const venRows=()=>{const hr=$('hallRows'),xr=$('xRows');if(!hr)return;
- hr.innerHTML=VEN.halls.map((h,i)=>`<div class="vrow"><input class="f" data-vh="${i}" data-k="name" placeholder="Название зала" value="${esc(h.name||'')}"><input class="f n" data-vh="${i}" data-k="price" inputmode="numeric" placeholder="$ за гостя" value="${h.price||''}"><input class="f n" data-vh="${i}" data-k="cap" inputmode="numeric" placeholder="до гостей" value="${h.cap||''}"><button type="button" class="x" data-a="hdel" data-i="${i}" aria-label="Убрать зал">×</button></div><button type="button" class="btn" style="height:34px;font-size:12.5px;margin:-2px 0 10px;width:auto;padding:0 12px" data-a="hplan" data-i="${i}">${h.plan&&h.plan.els&&h.plan.els.length?'Схема зала · '+plStats(h.plan).n+' столов':'+ Нарисовать схему зала'}</button>`).join('')||'<p class="calc" style="margin:0">Залов пока нет</p>';
+ hr.innerHTML=VEN.halls.map((h,i)=>`<div class="hcard"><div class="hch"><input class="f" data-vh="${i}" data-k="name" placeholder="Название зала" value="${esc(h.name||'')}" autocomplete="off"><button type="button" class="x" data-a="hdel" data-i="${i}" aria-label="Убрать зал">×</button></div><label class="hl">Вместимость</label><input class="f" data-vh="${i}" data-k="cap" placeholder="до 200 гостей" value="${esc(h.cap||'')}" autocomplete="off"><label class="hl">Депозит или меню на гостя</label><input class="f" data-vh="${i}" data-k="dep" placeholder="500 / 550 / 600 тыс. сум на гостя" value="${esc(h.dep||'')}" autocomplete="off"><label class="hl">Оборудование</label><textarea class="f" data-vh="${i}" data-k="equip" placeholder="Экран 150 $, свет и звук 200 $" style="min-height:54px">${esc(h.equip||'')}</textarea><label class="hl">Аренда</label><input class="f" data-vh="${i}" data-k="rent" placeholder="Если есть" value="${esc(h.rent||'')}" autocomplete="off"><label class="hl">Заметка</label><textarea class="f" data-vh="${i}" data-k="note" placeholder="Алкоголь, пробковый сбор и т.п." style="min-height:54px">${esc(h.note||'')}</textarea><label class="hl">Для сметы, $ за гостя</label><input class="f" data-vh="${i}" data-k="price" inputmode="numeric" placeholder="Необязательно" value="${h.price||''}"><button type="button" class="addl" style="margin:10px 0 2px" data-a="hplan" data-i="${i}">${h.plan&&h.plan.els&&h.plan.els.length?'Схема зала · '+plStats(h.plan).n+' столов':'+ Нарисовать схему зала'}</button></div>`).join('')||'<p class="calc" style="margin:0">Залов пока нет</p>';
  xr.innerHTML=VEN.extras.map((h,i)=>`<div class="vrow"><input class="f" data-vx="${i}" data-k="name" placeholder="Например: аренда зала, экран" value="${esc(h.name||'')}"><input class="f n" data-vx="${i}" data-k="price" inputmode="numeric" placeholder="$" value="${h.price||''}"><button type="button" class="x" data-a="xdel" data-i="${i}" aria-label="Убрать позицию">×</button></div>`).join('')||'<p class="calc" style="margin:0">Позиций пока нет</p>'};
 function form(id){
   const v=S.items.find(x=>x.id===id)||{id:'',cat:S.cat,name:'',price:0,unit:'fixed',notes:'',ig:'',phone:'',photo:''};
@@ -370,7 +377,9 @@ function form(id){
    <label for="f_ig">Instagram</label><input id="f_ig" class="f" value="${esc(v.ig)}" placeholder="ник без @" autocomplete="off">
    <label for="f_phone">Телефон</label><input id="f_phone" class="f" type="tel" value="${esc(fmtPhone(v.phone)||'+998 ')}" placeholder="+998" autocomplete="off">
    <p class="calc" id="xnote"${isX(v.cat)?'':' hidden'}>Цена у этой категории считается индивидуально. Сумму и примечание пишете в смете свадьбы.</p>
-   <div id="venBox"${v.cat==='Площадки'?'':' hidden'}><label>Залы</label><div class="vrow vhead"><span>Название</span><span class="n">$ за гостя</span><span class="n">до гостей</span><span class="xx"></span></div><div id="hallRows"></div><button type="button" class="btn" data-a="hadd" style="margin-top:6px">+ Зал</button>
+   <div id="venBox"${v.cat==='Площадки'?'':' hidden'}><label for="f_addr">Адрес</label><input id="f_addr" class="f" value="${esc(v.addr||'')}" placeholder="Район, улица, ориентир" autocomplete="off">
+    <label for="f_vnote">Общее для всей площадки</label><textarea id="f_vnote" class="f" style="min-height:60px" placeholder="Например: новое меню с середины января">${esc(v.vnote||'')}</textarea>
+    <label>Залы</label><div id="hallRows"></div><button type="button" class="btn" data-a="hadd" style="margin-top:6px">+ Зал</button>
     <label style="margin-top:14px">Аренда и техника</label><p class="calc" style="margin-top:0">Добавляются в смету сами, когда выбираете эту площадку</p><div class="vrow vhead"><span>Позиция</span><span class="n">$</span><span class="xx"></span></div><div id="xRows"></div><button type="button" class="btn" data-a="xadd" style="margin-top:6px">+ Позиция</button></div>
    <div id="pbox"${isX(v.cat)||v.cat==='Площадки'?' hidden':''}><label for="f_price">Цена, $</label><input id="f_price" class="f" inputmode="numeric" value="${v.price?fmtN(v.price):''}" autocomplete="off">
    <label for="u_unit">Как считается цена</label><select id="u_unit" class="f">${Object.entries(UNITS).map(([k,t])=>`<option value="${k}"${unitOf(v.unit)===k?' selected':''}>${t}</option>`).join('')}</select></div>
@@ -745,7 +754,7 @@ $('sheet').addEventListener('submit',e=>{
     render();wdetail(W.id);return}
   const name=$('f_name').value.trim();if(!name){$('err').textContent='Впишите имя';return}
   const d={about:($('f_about')&&$('f_about').value.trim())||'',gallery:GAL.slice(),cat:$('f_cat').value,name,photo,ig:$('f_ig').value.trim().replace(/^@/,''),phone:$('f_phone').value.replace(/\D/g,'').length>3?$('f_phone').value.trim():'',price:isX($('f_cat').value)?0:num($('f_price').value),unit:$('u_unit').value,notes:$('f_notes').value.trim(),sex:$('sxf').checked?'f':'m'};
-  if(d.cat==='Площадки'){d.halls=VEN.halls.filter(h=>(h.name||'').trim()).map(h=>({id:h.id||('h'+Math.random().toString(36).slice(2,8)),name:h.name.trim(),price:num(h.price),cap:num(h.cap),plan:h.plan||null}));d.extras=VEN.extras.filter(h=>(h.name||'').trim()).map(h=>({id:h.id||('x'+Math.random().toString(36).slice(2,8)),name:h.name.trim(),price:num(h.price)}));d.unit='person';if(d.halls.length)d.price=Math.min(...d.halls.filter(h=>h.price).map(h=>h.price).concat([d.price||Infinity]).filter(isFinite))||0}
+  if(d.cat==='Площадки'){d.addr=($('f_addr').value||'').trim();d.vnote=($('f_vnote').value||'').trim();d.halls=VEN.halls.filter(h=>(h.name||'').trim()).map(h=>({id:h.id||('h'+Math.random().toString(36).slice(2,8)),name:h.name.trim(),cap:String(h.cap||'').trim(),dep:(h.dep||'').trim(),equip:(h.equip||'').trim(),rent:(h.rent||'').trim(),note:(h.note||'').trim(),price:num(h.price),plan:h.plan||null}));d.extras=VEN.extras.filter(h=>(h.name||'').trim()).map(h=>({id:h.id||('x'+Math.random().toString(36).slice(2,8)),name:h.name.trim(),price:num(h.price)}));d.unit='person';if(d.halls.length)d.price=Math.min(...d.halls.filter(h=>h.price).map(h=>h.price).concat([d.price||Infinity]).filter(isFinite))||0}
   if(f.dataset.id){Object.assign(S.items.find(x=>x.id===f.dataset.id),d)}else S.items.unshift({id:'n'+Date.now(),...d});
   S.cat=d.cat;close();render();
 });
@@ -893,9 +902,17 @@ function cpSeatMount(w){const pv=document.getElementById('cppv');if(!pv||!w.plan
  document.getElementById('cpshSv').onclick=()=>close(true);document.getElementById('cpshX').onclick=()=>close(false)}
 // --- база подрядчиков у пары ---
 const CB={cat:'Площадки',v:null};
-const cbPrice=v=>v.cat==='Площадки'&&(v.halls||[]).length?(()=>{const ps=(v.halls||[]).map(h=>h.price).filter(Boolean);return ps.length?'от '+fmtN(Math.min(...ps))+' $ за гостя':''})():v.price?fmtN(v.price)+' $'+(USUF[v.unit]||''):'по запросу';
+const cbPrice=v=>v.cat==='Площадки'&&(v.halls||[]).length?(()=>{const n=(v.halls||[]).length;const ps=(v.halls||[]).map(h=>h.price).filter(Boolean);return n+' '+cp_plural(n,'зал','зала','залов')+(ps.length?' · от '+fmtN(Math.min(...ps))+' $ за гостя':'')})():v.price?fmtN(v.price)+' $'+(USUF[v.unit]||''):'по запросу';
 function cpBaseHTML(){const base=CP.base||[];const cats=CATS.concat(EXTRA);
- if(CB.v){const v=base.find(x=>x.id===CB.v);if(v)return cp_backBtn('base','').replace('<div class="t1"></div>','')+`<div class="hero2"${v.photo?` style="background-image:url('${esc(v.photo)}')"`:''}>${v.photo?'':esc((v.name||'?')[0])}</div><div class="t1" style="margin:4px 2px 2px">${esc(v.name)}</div><div style="color:var(--mut);font-size:13px;margin:0 2px 14px">${esc(v.cat)}</div>
+ if(CB.v&&CB.h){const v=base.find(x=>x.id===CB.v),h=v&&(v.halls||[])[+CB.h];if(h)return `<button class="back" data-cbhb="1"><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Назад</button><div class="t1">${esc(h.name)}</div><div style="color:var(--mut);font-size:13px;margin:-4px 2px 14px">${esc(v.name)}</div>
+  <div class="card">${[['Вместимость',capTxt(h.cap)],['Депозит',h.dep],['Оборудование',h.equip],['Аренда',h.rent],['Заметка',h.note]].filter(x=>x[1]).map(([k,t])=>`<div class="kv3"><span>${k}</span><b>${esc(t)}</b></div>`).join('')||'<div class="empty">Информация скоро появится</div>'}</div>
+  ${v.vnote?`<div class="card" style="margin-top:10px"><div class="kv3"><span>Важно</span><b>${esc(v.vnote)}</b></div></div>`:''}
+  <div style="text-align:center;color:var(--mut);font-size:12.5px;margin-top:14px">Понравился зал? Пришлите скриншот в вашу группу, обсудим.</div>`}
+ if(CB.v){const v=base.find(x=>x.id===CB.v);if(v&&v.cat==='Площадки'&&(v.halls||[]).length)return cp_backBtn('base','').replace('<div class="t1"></div>','')+`<div class="hero2"${v.photo?` style="background-image:url('${esc(v.photo)}')"`:''}>${v.photo?'':esc((v.name||'?')[0])}</div><div class="t1" style="margin:4px 2px 2px">${esc(v.name)}</div><div style="color:var(--mut);font-size:13px;margin:0 2px 14px">${esc(v.addr||v.cat)}</div>
+  ${v.vnote?`<div class="card"><div class="kv3"><span>Важно</span><b>${esc(v.vnote)}</b></div></div>`:''}
+  <div class="h2">Залы · ${v.halls.length}</div>${v.halls.map((h,i)=>`<button class="vc2" data-cbh="${i}" style="padding:14px 16px"><div class="tt"><b>${esc(h.name)}</b><small>${esc([capTxt(h.cap),h.dep].filter(Boolean).join(' · '))}</small></div>${cp_CH}</button>`).join('')}
+  ${v.ig?`<button class="btn2" data-cbig="${esc(v.ig)}" style="margin-top:14px">Портфолио в Instagram</button>`:''}${(v.gallery||[]).length?`<div class="h2">Фото</div><div class="gal2">${v.gallery.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener" style="background-image:url('${esc(u)}')"></a>`).join('')}</div>`:''}`;
+  if(v)return cp_backBtn('base','').replace('<div class="t1"></div>','')+`<div class="hero2"${v.photo?` style="background-image:url('${esc(v.photo)}')"`:''}>${v.photo?'':esc((v.name||'?')[0])}</div><div class="t1" style="margin:4px 2px 2px">${esc(v.name)}</div><div style="color:var(--mut);font-size:13px;margin:0 2px 14px">${esc(v.cat)}</div>
   <div class="card"><div class="kv2"><span>Цена</span><b>${esc(cbPrice(v))}</b></div>${v.about?`<div class="kv2" style="display:block"><span style="display:block;margin-bottom:4px">О подрядчике</span>${esc(v.about)}</div>`:''}</div>
   ${v.ig?`<button class="btn2" data-cbig="${esc(v.ig)}">Портфолио в Instagram</button>`:''}${(v.gallery||[]).length?`<div class="h2">Фото</div><div class="gal2">${v.gallery.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener" style="background-image:url('${esc(u)}')"></a>`).join('')}</div>`:''}
   <div style="text-align:center;color:var(--mut);font-size:12.5px;margin-top:14px">Понравился? Пришлите скриншот в вашу группу, обсудим.</div>`}
@@ -911,6 +928,7 @@ const cbCss=`
 #cp .vc2 small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mut);font-size:12px;margin-top:1px}#cp .vc2 .pr{font-weight:700;font-size:13px;margin-top:4px}
 #cp .hero2{height:230px;border-radius:24px;background:linear-gradient(135deg,#9db3ab,#4f6c63) center/cover;display:grid;place-items:center;color:#fff;font-size:56px;font-weight:700;margin-bottom:12px}
 #cp .kv2{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}#cp .kv2:first-child{border-top:0;padding-top:0}#cp .kv2 span{color:var(--mut)}
+#cp .kv3{padding:10px 0;border-top:1px solid var(--line);font-size:14px}#cp .kv3:first-child{border-top:0;padding-top:0}#cp .kv3:last-child{padding-bottom:0}#cp .kv3 span{display:block;color:var(--mut);font-size:12.5px;margin-bottom:3px}#cp .kv3 b{font-weight:600;white-space:pre-line}
 #cp .gal2{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}#cp .gal2 a{flex:none;width:140px;height:140px;border-radius:16px;background:#b5c6c0 center/cover}
 `;
 
@@ -1096,9 +1114,11 @@ function coupleApp(w,side){
   document.body.appendChild(root);liquidNav(root.querySelector('.nav'),b=>b.classList.contains('on'));
   root.addEventListener('click',e=>{
     const n=e.target.closest('[data-cpt]');if(n){CP.t=n.dataset.cpt;cpRender();return}
-    const g=e.target.closest('[data-cpgo]');if(g){CP.t=g.dataset.cpgo;if(CP.t==='base')CB.v=null;cpRender();return}
+    const g=e.target.closest('[data-cpgo]');if(g){CP.t=g.dataset.cpgo;if(CP.t==='base'){CB.v=null;CB.h=null}cpRender();return}
     const cbc=e.target.closest('[data-cbc]');if(cbc){CB.cat=cbc.dataset.cbc;cpRender(true);return}
-    const cbv=e.target.closest('[data-cbv]');if(cbv){CB.v=cbv.dataset.cbv;cpRender();return}
+    const cbv=e.target.closest('[data-cbv]');if(cbv){CB.v=cbv.dataset.cbv;CB.h=null;cpRender();return}
+    const cbh=e.target.closest('[data-cbh]');if(cbh){CB.h=cbh.dataset.cbh;cpRender();document.querySelector('#cp .body').scrollTop=0;return}
+    if(e.target.closest('[data-cbhb]')){CB.h=null;cpRender();return}
     const cbi=e.target.closest('[data-cbig]');if(cbi){const u='https://instagram.com/'+cbi.dataset.cbig;try{TGA&&TGA.openLink?TGA.openLink(u):window.open(u)}catch(er){window.open(u)}return}
     const f=e.target.closest('[data-cptf]');if(f){CP.tf=f.dataset.cptf;cpRender(true);return}
     const tg=e.target.closest('[data-cptg]');if(tg){cpTg(tg.dataset.cptg,tg.dataset.ph);return}
