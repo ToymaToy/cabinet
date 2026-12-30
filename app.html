@@ -272,6 +272,9 @@ body.org .hcardv{background:rgba(255,255,255,.6);border:1px solid rgba(255,255,2
 body.org .kvh{padding:11px 0;border-top:1px solid rgba(23,36,31,.08)}body.org .kvh:first-child{border-top:0}body.org .kvh span{display:block;font-size:12.5px;color:#6b7f78;margin-bottom:3px}body.org .kvh b{font-weight:600;font-size:15px;white-space:pre-line}
 body.org .mchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}body.org .mch{border:1px solid rgba(23,36,31,.14);background:rgba(255,255,255,.7);border-radius:999px;padding:7px 14px;font:600 14px Manrope,sans-serif;color:#17241f}body.org .mch.on{background:#1d3a33;color:#fff;border-color:#1d3a33}
 body.org .eqk{display:flex;gap:10px;align-items:flex-start;margin:6px 0;font-size:14px;font-weight:500;color:#17241f}body.org .eqk input{width:20px;height:20px;margin-top:1px;accent-color:#1d3a33;flex:none}
+body.org .panel:has(form){height:calc(var(--tg-viewport-stable-height,100vh) - 64px - var(--tg-safe-area-inset-top,0px) - var(--tg-content-safe-area-inset-top,0px));max-height:none;overscroll-behavior:contain}
+body.org .panel:has(form) form{padding-bottom:30vh}
+html:has(.sheet.on),body:has(.sheet.on){overflow:hidden;overscroll-behavior:none}
 body.org .wdelx{display:block;margin:18px auto 6px;border:0;background:none;font:500 14px Manrope,sans-serif;color:#b0473a;padding:8px 14px;cursor:pointer}
 body.org .cv{background:rgba(255,255,255,.75)}
 body.org .back{position:sticky;top:calc(8px + var(--tg-content-safe-area-inset-top,0px) + var(--tg-safe-area-inset-top,0px));z-index:9;display:inline-flex;align-items:center;min-height:38px;color:#17241f;font-weight:700;border:1px solid rgba(255,255,255,.85);background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:999px;padding:6px 16px 6px 12px;margin-top:8px;box-shadow:0 6px 18px rgba(20,40,35,.12)}
@@ -917,7 +920,7 @@ function cpSeatMount(w){const pv=document.getElementById('cppv');if(!pv||!w.plan
 // --- база подрядчиков у пары ---
 const CB={cat:'Площадки',v:null};
 const cbPrice=v=>v.cat==='Площадки'&&(v.halls||[]).length?(()=>{const n=(v.halls||[]).length;const ps=(v.halls||[]).map(h=>h.price).filter(Boolean);return n+' '+cp_plural(n,'зал','зала','залов')+(ps.length?' · от '+fmtN(Math.min(...ps))+' $ за гостя':'')})():v.price?fmtN(v.price)+' $'+(USUF[v.unit]||''):'по запросу';
-function cpBaseHTML(){const base=(CP.base||[]).filter(v=>v.id!=='v_org');const cats=CATS.concat(EXTRA);
+function cpBaseHTML(){const base=CP.base||[];const cats=CATS.concat(EXTRA);
  if(CB.v&&CB.h){const v=base.find(x=>x.id===CB.v),h=v&&(v.halls||[])[+CB.h];if(h)return `<button class="back" data-cbhb="1"><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>Назад</button><div class="t1">${esc(h.name)}</div><div style="color:var(--mut);font-size:13px;margin:-4px 2px 14px">${esc(v.name)}</div>
   <div class="card">${[['Вместимость',capTxt(h.cap)],['Депозит',h.dep],['Оборудование',h.equip],['Аренда',h.rent],['Заметка',h.note]].filter(x=>x[1]).map(([k,t])=>`<div class="kv3"><span>${k}</span><b>${esc(t)}</b></div>`).join('')||'<div class="empty">Информация скоро появится</div>'}</div>
   ${v.vnote?`<div class="card" style="margin-top:10px"><div class="kv3"><span>Важно</span><b>${esc(v.vnote)}</b></div></div>`:''}
