@@ -166,7 +166,6 @@ async function stateFor(r: Awaited<ReturnType<typeof rolesFor>>, as = "") {
         vmeet: (w.meetings || []).filter((m: any) => m.with === vid).map((m: any) => ({ id: m.id, title: m.title, date: m.date, time: m.time || "", place: m.place || "" })),
         id: w.id, names: w.names, date: w.date, timing: w.timing || [], vfile: w.vfile || "", vfileUrl: w.vfileUrl || "", managers: w.managers || [],
         lines: venue ? [{ cat: "Площадки", status: "ok", name: venue.name, vid: venue.vid }] .concat([{ vid, status: "ok", cat: r.vendor!.data.cat, name: r.vendor!.data.name }]) : [{ vid, status: "ok", cat: r.vendor!.data.cat, name: r.vendor!.data.name }],
-        arr: w.arr && w.arr[vid] ? { [vid]: w.arr[vid] } : {},
       };
     });
     const pre = (ws ?? []).map((x) => x.data).filter((w) => !w.cancelled && !w.deleted && !(w.lines || []).some((l: any) => l.vid === vid && l.status === "ok") && (w.lines || []).some((l: any) => l.vid === vid) && (!w.date || w.date >= todayTashkent())).map((w) => {
@@ -290,7 +289,10 @@ async function api(body: any) {
   }
   if (r.team) {
     if (op === "put") { await put(body.kind, body.item); return json({ ok: true }); }
-    if (op === "del") { await del(body.kind, body.id); return json({ ok: true }); }
+    if (op === "del") {
+      if (r.team.data?.role !== "owner") return json({ error: "Удалить навсегда может только владелец" }, 403);
+      await del(body.kind, body.id); return json({ ok: true });
+    }
     if (op === "backup") {
       if (r.team.data?.role !== "owner") return json({ error: "forbidden" }, 403);
       const { data: b } = await db.from("backups").select("day,data").order("day", { ascending: false }).limit(1).maybeSingle();
@@ -345,22 +347,6 @@ async function api(body: any) {
     t.done = true;
     await db.from("weddings").update({ data: w, updated_at: new Date().toISOString() }).eq("id", body.wid);
     const text = `${r.vendor.data.name} (${w.names}): выполнил задачу «${t.title}»`;
-    const { data: team } = await db.from("team").select("phone,data");
-    const targets = (team ?? []).filter((x) => x.data?.role === "owner" || (w.managers || []).includes(x.data?.name)).map((x) => x.phone);
-    for (const u of await tgIdsForPhones(targets)) await tg("sendMessage", { chat_id: u.tg_id, text });
-    return json({ ok: true });
-  }
-  if (r.vendor && op === "arrive") {
-    const { data: row } = await db.from("weddings").select("data").eq("id", body.wid).maybeSingle();
-    const w = row?.data;
-    if (!w || !(w.lines || []).some((l: any) => l.vid === r.vendor!.id && l.status === "ok")) return json({ error: "forbidden" }, 403);
-    const n = new Date(Date.now() + 5 * 3600e3);
-    const t = n.toISOString().slice(11, 16);
-    w.arr = w.arr || {};
-    w.arr[r.vendor.id] = body.st === "here" ? { st: "here", t } : { st: "late", m: Number(body.m) || 10, t };
-    await db.from("weddings").update({ data: w, updated_at: new Date().toISOString() }).eq("id", body.wid);
-    const vname = r.vendor.data.name;
-    const text = body.st === "here" ? `${vname} на месте (${w.names})` : `${vname} опаздывает на ${Number(body.m) || 10} мин (${w.names})`;
     const { data: team } = await db.from("team").select("phone,data");
     const targets = (team ?? []).filter((x) => x.data?.role === "owner" || (w.managers || []).includes(x.data?.name)).map((x) => x.phone);
     for (const u of await tgIdsForPhones(targets)) await tg("sendMessage", { chat_id: u.tg_id, text });
