@@ -571,7 +571,7 @@ function pickHall(wid,vid){
   if(!hs.length){lform2(wid,{vid});return}
   open(`<div class="bar"><button class="x" data-a="pkc" data-w="${esc(wid)}" data-c="Площадки" aria-label="Назад">‹</button><h2 style="flex:1;margin-left:10px">${esc(v.name)}</h2></div>
   <p class="calc" style="margin-top:0">Выберите зал</p>
-  <div class="plist">${hs.map(h=>`<button class="prow" data-a="pkh" data-w="${esc(wid)}" data-v="${esc(vid)}" data-h="${esc(h.id)}"><span>${esc(h.name)}<small style="display:block">${h.price?fmtN(h.price)+' $ за гостя':'цена не указана'}${h.cap?' · до '+h.cap+' гостей':''}</small></span><small></small><i>›</i></button>`).join('')}</div>`);
+  <div class="plist">${hs.map(h=>`<button class="prow" data-a="pkh" data-w="${esc(wid)}" data-v="${esc(vid)}" data-h="${esc(h.id)}"><span>${esc(h.name)}<small style="display:block">${esc([capTxt(h.cap),h.dep||(h.price?fmtN(h.price)+' $ за гостя':'')].filter(Boolean).join(' · '))}</small></span><small></small><i>›</i></button>`).join('')}</div>`);
 }
 function lform2(wid,o){
   const w=S.weddings.find(x=>x.id===wid);
@@ -580,7 +580,7 @@ function lform2(wid,o){
   const hall=!l&&v&&o.hid?hallsOf(v).find(h=>h.id===o.hid):null;
   const xx=l?(l.mode==='fixed'&&isX(l.cat)):isX(v.cat);
   const name=l?l.name:(hall?v.name+' · '+hall.name:v.name);
-  const unit=l?(l.mode||'fixed'):(xx?'fixed':hall?'person':unitOf(v.unit));
+  const unit=l?(l.mode||'fixed'):(xx?'fixed':hall?(hall.price?'person':'fixed'):unitOf(v.unit));
   const price=l?l.price:(hall?hall.price:(xx?0:v.price||0));
   const qty=l?(l.qty||''):(unit==='person'?(guestsOf(w)||''):unit==='item'?1:'');
   open(`<div class="bar"><button class="x" data-a="${l?'wopen':(hall?'pkv':'pkc')}" data-w="${esc(wid)}" data-v="${esc(v?v.id:'')}" data-c="${esc(v?(isX(v.cat)?'Дополнительно':v.cat):'')}" aria-label="Назад">‹</button><h2 style="flex:1;margin-left:10px">${l?'В смете':'Добавить'}</h2></div>
@@ -593,6 +593,7 @@ function lform2(wid,o){
    <label for="l2_paid">Предоплата, $</label><input id="l2_paid" class="f" inputmode="numeric" value="${l&&l.prepaid?fmt(l.prepaid):''}">
    <label>Статус</label><div class="seg"><label><input type="radio" name="st2" id="s2_wait"${!l||l.status!=='ok'?' checked':''}><span>Предбронь</span></label><label><input type="radio" name="st2" id="s2_ok"${l&&l.status==='ok'?' checked':''}><span>Договорились</span></label></div>
    ${!l&&v&&v.cat==='Площадки'&&(v.extras||[]).filter(x=>x.name).length?`<p class="calc">Добавятся сами: ${(v.extras||[]).filter(x=>x.name).map(x=>esc(x.name)+' '+fmtN(x.price||0)+' $').join(', ')}</p>`:''}
+   ${(()=>{const H=hall||(l&&l.hall&&v?hallsOf(v).find(x=>x.id===l.hall):null);return H?`<div class="hinfo" style="margin-top:12px">${[['Вместимость',capTxt(H.cap)],['Депозит',H.dep],['Оборудование',H.equip],['Аренда',H.rent],['',H.note]].filter(x=>x[1]).map(([k,t])=>`<div class="hr">${k?`<span>${k}</span>`:''}<i>${esc(t)}</i></div>`).join('')}</div>`:''})()}
    <p class="calc" id="l2_calc"></p><div class="err" id="err"></div>
    <div class="acts">${l?`<button type="button" class="btn del" data-a="ldel" data-w="${esc(wid)}" data-l="${esc(l.id)}">Убрать</button>`:''}<button class="btn pri" type="submit">${l?'Сохранить':'Добавить в смету'}</button></div></form>`);
   l2calc();
